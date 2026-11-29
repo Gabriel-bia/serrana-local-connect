@@ -108,7 +108,7 @@ function LojaPage() {
                 <span role="status" className="mr-auto text-sm font-semibold">{selectedProducts.length} selecionado{selectedProducts.length === 1 ? "" : "s"}</span>
                 <Button variant="ghost" onClick={() => { setSelecting(false); setSelected(new Set()); }}>Cancelar</Button>
                 <Button variant="outline" onClick={() => setSelected(new Set(list.map((p) => p.id)))}>Selecionar todos</Button>
-                {selectedProducts.length > 0 && <ShareButton title={store.name} text={selectedProductsMessage(store, selectedProducts)} url={publicProfileUrl("loja", store.id)} />}
+                {selectedProducts.length > 0 && <ShareButton title={store.name} text={selectedProductsMessage(store, selectedProducts)} url={publicProfileUrl("loja", store.id)} imageUrls={selectedProducts.map((product) => product.image)} />}
               </> : <Button variant="outline" onClick={() => setSelecting(true)}>Selecionar produtos</Button>}
             </div>}
             {list.length === 0 && (

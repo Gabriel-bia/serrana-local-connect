@@ -75,10 +75,21 @@ export function toggleProduct(ids: Set<string>, id: string) {
   return next;
 }
 
-export function selectedProductsMessage(store: { id: string; name: string }, products: { storeId: string; name: string; price: number }[]) {
-  const items = products.filter((p) => p.storeId === store.id).map((p) => {
+export function selectedProductsMessage(store: { id: string; name: string }, products: { storeId: string; name: string; price: number; image?: string }[]) {
+  const selected = products.filter((p) => p.storeId === store.id);
+  const items = selected.map((p) => {
     const price = Number.isFinite(p.price) && p.price > 0 ? ` — ${new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(p.price)}` : " — valor a combinar";
     return `• ${p.name}${price}`;
   });
-  return `Confira estes produtos que encontrei na loja ${store.name}!\n\n${items.join("\n")}\n\nVeja todos os detalhes diretamente na loja:\n${publicProfileUrl("loja", store.id)}`;
+  const photos = selected.flatMap((p) => {
+    if (!p.image) return [];
+    try {
+      const image = new URL(p.image);
+      return image.protocol === "https:" ? [`• ${p.name}: ${image.href}`] : [];
+    } catch {
+      return [];
+    }
+  });
+  const photoSection = photos.length > 0 ? `\n\nFotos dos produtos:\n${photos.join("\n")}` : "";
+  return `Confira estes produtos que encontrei na loja ${store.name}!\n\n${items.join("\n")}${photoSection}\n\nVeja todos os detalhes diretamente na loja:\n${publicProfileUrl("loja", store.id)}`;
 }

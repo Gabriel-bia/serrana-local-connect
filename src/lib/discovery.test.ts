@@ -47,6 +47,23 @@ describe("product discovery rules", () => {
     assert.ok(!message.includes("Outra loja"));
     assert.ok(message.endsWith("https://serrana-express.lovable.app/loja/store-1"));
   });
+  it("includes the main photo of every selected product with its name", () => {
+    const message = selectedProductsMessage({ id: "store-1", name: "Minha Loja" }, [
+      { storeId: "store-1", name: "Camisa", price: 29.9, image: "https://cdn.example.com/camisa.webp" },
+      { storeId: "store-1", name: "Calça", price: 59.9, image: "https://cdn.example.com/calca.webp" },
+    ]);
+    assert.ok(message.includes("• Camisa: https://cdn.example.com/camisa.webp"));
+    assert.ok(message.includes("• Calça: https://cdn.example.com/calca.webp"));
+    assert.ok(message.endsWith("https://serrana-express.lovable.app/loja/store-1"));
+  });
+  it("keeps private or invalid image data out of the public selection message", () => {
+    const message = selectedProductsMessage({ id: "store-1", name: "Minha Loja" }, [
+      { storeId: "store-1", name: "Camisa", price: 29.9, image: "data:image/png;base64,abc" },
+      { storeId: "store-1", name: "Calça", price: 59.9, image: "not-a-url" },
+    ]);
+    assert.ok(!message.includes("Fotos dos produtos"));
+    assert.ok(!message.includes("data:image"));
+  });
   it("always uses published links for stores and providers", () => {
     assert.equal(publicProfileUrl("loja", "abc"), "https://serrana-express.lovable.app/loja/abc");
     assert.equal(publicProfileUrl("prestador", "xyz"), "https://serrana-express.lovable.app/prestador/xyz");
