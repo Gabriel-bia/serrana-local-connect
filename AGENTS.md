@@ -13,4 +13,5 @@
 - Reuse public sharing helpers for stores and providers; always share the canonical published origin, never the preview origin.
 - Group active provider services by their registered service category on home and provider profiles, retaining uncategorized services in a separate row; reuse one service carousel to keep discovery consistent.
 - Resolve profile sharing images through one browser-safe helper, preferring the store logo or provider photo over cover images so every profile-sharing entry uses the same identity.
+- Keep prepared share files in the button's local ref; if fetching expires user activation, request a fresh tap before native file sharing, and never silently replace requested images with text-only shares.
 - Keep product selection local to each store page and pass optional selection controls through the existing carousel and product card; no catalog writes or authentication changes are required.

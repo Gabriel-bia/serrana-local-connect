@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Preservar imagem anexada e link no compartilhamento de perfis; novo toque após preparação das fotos, sem troca silenciosa por texto, validado no computador e celular simulado.
+
 - [x] Organizar serviços criados por categoria na página inicial e nos perfis de prestadores; categorias vazias ocultas e serviços sem categoria preservados.
 - [x] Compartilhar lojas e prestadores com a logo/foto do perfil e link; testes com imagens reais no computador e celular simulado, incluindo alternativas com links (envio final em aplicativos externos não verificado).
 

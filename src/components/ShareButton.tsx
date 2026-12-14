@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Share2, Copy, MessageCircle, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
+import { hasAllShareImages, imageSharePayload } from "@/lib/share-payload";
 
 async function fetchShareFile(imageUrl: string, index: number): Promise<File | null> {
   try {
@@ -50,8 +51,12 @@ export function ShareButton({
   const [copied, setCopied] = useState(false);
   const [manualCopy, setManualCopy] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [imageReady, setImageReady] = useState(false);
+  const [notice, setNotice] = useState("");
+  const prepared = useRef<{ key: string; files: File[] } | null>(null);
   const images = [...new Set([imageUrl, ...(imageUrls ?? [])].filter((image): image is string => Boolean(image)))];
   const publicImages = images.filter(isPublicImageUrl);
+  const imagesKey = JSON.stringify(images);
   const content = text.includes(url) ? text : `${text}\n\n${url}`;
   const missingPhotoLinks = publicImages.filter((image) => !content.includes(image));
   const fallbackContent = missingPhotoLinks.length > 0
@@ -59,15 +64,33 @@ export function ShareButton({
     : content;
   const share = async () => {
     if (sharing) return;
+    setNotice("");
     if (typeof navigator.share === "function") {
       setSharing(true);
       try {
         if (images.length > 0) {
-          const files = (await Promise.all(images.map(fetchShareFile))).filter((file): file is File => file !== null);
-          if (files.length > 0 && typeof navigator.canShare === "function" && navigator.canShare({ files })) {
-            await navigator.share({ title, text: content, files });
+          const cached = prepared.current;
+          const files = cached?.key === imagesKey ? cached.files : (await Promise.all(images.map(fetchShareFile))).filter((file): file is File => file !== null);
+          prepared.current = hasAllShareImages(files, images.length) ? { key: imagesKey, files } : null;
+          if (hasAllShareImages(files, images.length) && typeof navigator.canShare === "function" && navigator.canShare({ files })) {
+            // Fetching can consume the phone's transient user activation. A fresh
+            // tap shares the already prepared files without any network await.
+            setImageReady(true);
+            if (navigator.userActivation && !navigator.userActivation.isActive) {
+              setNotice("A imagem está pronta. Toque abaixo para enviar a imagem junto com o link.");
+              setFallback(true);
+              return;
+            }
+            await navigator.share(imageSharePayload(title, content, url, files));
+            setFallback(false);
             return;
           }
+          setImageReady(false);
+          setNotice(files.length !== images.length
+            ? "Não foi possível preparar todas as imagens. Tente novamente."
+            : "Este navegador não permite anexar imagens. As opções abaixo enviam somente links.");
+          setFallback(true);
+          return;
         }
         await navigator.share({
           title,
@@ -77,11 +100,18 @@ export function ShareButton({
         return;
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;
+        setNotice(images.length > 0
+          ? "O envio da imagem não foi concluído. Toque abaixo para tentar novamente."
+          : "Não foi possível abrir o compartilhamento. Use uma opção abaixo.");
       } finally {
         setSharing(false);
       }
     }
-    setFallback((v) => !v);
+    if (typeof navigator.share !== "function" && images.length > 0) {
+      setImageReady(false);
+      setNotice("Este navegador não oferece envio de imagens. As opções abaixo enviam somente links.");
+    }
+    setFallback(true);
   };
   const trigger =
     variant === "icon" ? (
@@ -109,10 +139,17 @@ export function ShareButton({
     <Popover open={fallback} onOpenChange={setFallback}>
       <PopoverAnchor asChild>{trigger}</PopoverAnchor>
       <PopoverContent side="top" align="end" collisionPadding={16} className="w-64 max-w-[calc(100vw-2rem)] p-3 shadow-[var(--shadow-card)]">
+        {notice && <p role="status" className="mb-2 text-xs text-muted-foreground">{notice}</p>}
+        {images.length > 0 && (
+          <Button variant="outline" className="mb-2 w-full" disabled={sharing} onClick={() => void share()}>
+            <Share2 />
+            {sharing ? "Preparando fotos…" : imageReady && prepared.current?.key === imagesKey ? "Enviar imagem e link" : "Tentar enviar imagem"}
+          </Button>
+        )}
         <Button asChild variant="ghost" className="w-full justify-start">
           <a href={`https://wa.me/?text=${encodeURIComponent(fallbackContent)}`} target="_blank" rel="noopener noreferrer">
             <MessageCircle />
-            WhatsApp
+            {images.length > 0 ? "WhatsApp (somente links)" : "WhatsApp"}
           </a>
         </Button>
         <Button
