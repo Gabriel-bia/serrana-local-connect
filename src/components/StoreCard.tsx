@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { Store } from "@/data/seed";
 import { ShareButton } from "@/components/ShareButton";
-import { storeShareMessage, publicProfileUrl } from "@/lib/discovery";
+import { storeShareMessage, publicProfileUrl, profileShareImage } from "@/lib/discovery";
 
 export function StoreCard({ store, categoryName }: { store: Store; categoryName?: string }) {
   const cover = store.banner || store.logo;
@@ -38,7 +38,7 @@ export function StoreCard({ store, categoryName }: { store: Store; categoryName?
               title={store.name}
               text={storeShareMessage(store)}
               url={publicProfileUrl("loja", store.id)}
-              imageUrl={store.banner || store.logo}
+              imageUrl={profileShareImage(store)}
             />
           </span>
         </div>

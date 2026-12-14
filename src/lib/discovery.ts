@@ -1,5 +1,9 @@
 export const PUBLIC_ORIGIN = "https://serrana-express.lovable.app";
 
+export function profileShareImage(profile: { logo?: string; photo?: string; banner?: string; cover?: string }) {
+  return profile.logo || profile.photo || profile.banner || profile.cover || "";
+}
+
 export function publicProfileUrl(kind: "loja" | "prestador", id: string) {
   return `${PUBLIC_ORIGIN}/${kind}/${encodeURIComponent(id)}`;
 }

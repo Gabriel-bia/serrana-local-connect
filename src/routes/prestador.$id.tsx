@@ -3,12 +3,13 @@ import { Instagram, Facebook, MapPin, Clock, Phone } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { ServiceOfferCard } from "@/components/ServiceOfferCard";
+import { ServiceCarousel } from "@/components/ServiceCarousel";
+import { groupProviderServices } from "@/lib/service-discovery";
 import { WorkCard } from "@/components/WorkCard";
 import { useData, useDataReady } from "@/lib/store";
 import { BackButton } from "@/components/BackButton";
 import { ShareButton } from "@/components/ShareButton";
-import { publicProfileUrl } from "@/lib/discovery";
+import { profileShareImage, providerShareMessage, publicProfileUrl } from "@/lib/discovery";
 
 export const Route = createFileRoute("/prestador/$id")({
   head: ({ params }) => ({ meta: [
@@ -44,6 +45,7 @@ function PrestadorPage() {
 
 
   const services = providerServices.filter((s) => s.providerId === provider.id && s.active);
+  const serviceSections = groupProviderServices(services, serviceCategories, [provider]);
   const works = providerWorks
     .filter((w) => w.providerId === provider.id)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -129,7 +131,7 @@ function PrestadorPage() {
                   <Phone className="h-5 w-5" /> Ligar
                 </a>
               )}
-              <ShareButton title={provider.name} text={`Conheça ${provider.name} na Serrana Express`} url={publicProfileUrl("prestador", provider.id)} />
+              <ShareButton title={provider.name} text={providerShareMessage(provider)} url={publicProfileUrl("prestador", provider.id)} imageUrl={profileShareImage(provider)} />
             </div>
           </div>
 
@@ -140,9 +142,12 @@ function PrestadorPage() {
                 Este prestador ainda não cadastrou serviços.
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {services.map((s) => (
-                  <ServiceOfferCard key={s.id} service={s} provider={provider} />
+              <div className="space-y-8">
+                {serviceSections.map(({ category, services: items }) => (
+                  <section key={category.id} aria-label={`Serviços — ${category.name}`}>
+                    <h3 className="mb-3 text-xl font-bold">{category.name}</h3>
+                    <ServiceCarousel services={items} providerById={{ [provider.id]: provider }} />
+                  </section>
                 ))}
               </div>
             )}

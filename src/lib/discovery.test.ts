@@ -1,9 +1,15 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { orderProducts, partitionProducts, productShareMessage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
+import { orderProducts, partitionProducts, productShareMessage, profileShareImage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
 
 const products = Array.from({ length: 24 }, (_, i) => ({ id: `p-${i}`, featured: i < 8, categoryId: `c-${i % 3}` }));
 describe("product discovery rules", () => {
+  it("shares the store logo instead of its advertising banner", () => {
+    assert.equal(profileShareImage({ logo: "https://example.com/logo.png", banner: "https://example.com/banner.png" }), "https://example.com/logo.png");
+  });
+  it("shares the provider profile photo instead of its cover", () => {
+    assert.equal(profileShareImage({ photo: "https://example.com/prestador.png", cover: "https://example.com/capa.png" }), "https://example.com/prestador.png");
+  });
   it("puts only active featured products in the single featured group", () => {
     const split = partitionProducts(products, 123);
     assert.equal(split.featured.length, 8);

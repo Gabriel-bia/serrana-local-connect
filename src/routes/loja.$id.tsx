@@ -5,7 +5,7 @@ import { BackButton } from "@/components/BackButton";
 import { ShareButton } from "@/components/ShareButton";
 import { Button } from "@/components/ui/button";
 import { useDiscovery } from "@/components/DiscoveryProvider";
-import { orderProducts, publicProfileUrl, selectedProductsMessage, toggleProduct } from "@/lib/discovery";
+import { orderProducts, profileShareImage, publicProfileUrl, selectedProductsMessage, storeShareMessage, toggleProduct } from "@/lib/discovery";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
@@ -98,7 +98,7 @@ function LojaPage() {
               storeName={store.name}
               message={`Olá, vim pelo app Serrana Express! Encontrei a loja ${store.name}.`}
             />
-            <ShareButton title={store.name} text={`Conheça ${store.name} na Serrana Express`} url={publicProfileUrl("loja", store.id)} />
+            <ShareButton title={store.name} text={storeShareMessage(store)} url={publicProfileUrl("loja", store.id)} imageUrl={profileShareImage(store)} />
             </div>
           </div>
 

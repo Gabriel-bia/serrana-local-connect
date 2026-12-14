@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { Provider } from "@/data/seed";
 import { ShareButton } from "@/components/ShareButton";
-import { providerShareMessage, publicProfileUrl } from "@/lib/discovery";
+import { providerShareMessage, publicProfileUrl, profileShareImage } from "@/lib/discovery";
 
 export function ProviderCard({
   provider,
@@ -54,7 +54,7 @@ export function ProviderCard({
               title={provider.name}
               text={providerShareMessage(provider)}
               url={publicProfileUrl("prestador", provider.id)}
-              imageUrl={provider.photo || provider.cover}
+              imageUrl={profileShareImage(provider)}
             />
           </span>
         </div>

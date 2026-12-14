@@ -7,6 +7,7 @@ import type {
   Category,
   Product,
   Provider,
+  ProviderService,
   ServiceCategory,
   Store,
   StoreCategory,
@@ -19,6 +20,7 @@ export type CatalogData = {
   banners: Banner[];
   stores: Store[];
   providers: Provider[];
+  providerServices: ProviderService[];
   products: Product[];
 };
 
@@ -53,7 +55,7 @@ export const loadPriorityCatalog = createServerFn({ method: "GET" }).handler(
       },
     });
 
-    const [categories, serviceCategories, storeCategories, banners, stores, providers, products] =
+    const [categories, serviceCategories, storeCategories, banners, stores, providers, products, providerServices] =
       await Promise.all([
         sb.from("categories").select("*"),
         sb.from("service_categories").select("*"),
@@ -62,6 +64,7 @@ export const loadPriorityCatalog = createServerFn({ method: "GET" }).handler(
         sb.from("stores").select("*"),
         sb.from("providers").select("*"),
         sb.from("products").select("*"),
+        sb.from("provider_services").select("id, provider_id, name, description, price, image, category_id, duration, active, featured").eq("active", true).order("id").limit(1000),
       ]);
 
     const rows = (r: { data: unknown[] | null; error: { message: string } | null }): Row[] => {
@@ -70,6 +73,18 @@ export const loadPriorityCatalog = createServerFn({ method: "GET" }).handler(
     };
 
     return {
+      providerServices: rows(providerServices).map((x): ProviderService => ({
+        id: String(x.id ?? ""),
+        providerId: String(x.provider_id ?? ""),
+        name: String(x.name ?? ""),
+        description: String(x.description ?? ""),
+        image: String(x.image ?? ""),
+        categoryId: String(x.category_id ?? ""),
+        active: x.active !== false,
+        featured: Boolean(x.featured),
+        ...(x.price != null ? { price: Number(x.price) } : {}),
+        ...(x.duration ? { duration: String(x.duration) } : {}),
+      })),
       categories: rows(categories).map((x): Category => ({
         id: String(x.id ?? ""),
         slug: String(x.slug ?? ""),
@@ -158,6 +173,7 @@ function emptyCatalog(): CatalogData {
     banners: [],
     stores: [],
     providers: [],
+    providerServices: [],
     products: [],
   };
 }

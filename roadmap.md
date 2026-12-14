@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Organizar serviços criados por categoria na página inicial e nos perfis de prestadores; categorias vazias ocultas e serviços sem categoria preservados.
+- [x] Compartilhar lojas e prestadores com a logo/foto do perfil e link; testes com imagens reais no computador e celular simulado, incluindo alternativas com links (envio final em aplicativos externos não verificado).
+
 - [x] Enviar as fotos principais de todos os produtos selecionados no compartilhamento nativo e incluir seus links nas alternativas; validado com dois produtos e com compartilhamento individual no celular simulado.
 
 - [x] Incluir foto no compartilhamento compatível e link da foto no contato direto; validar mensagens, arquivo real de imagem e alternativas no computador e celular simulado (envio final pelo WhatsApp não verificado).

@@ -6,6 +6,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CategoryCarousel } from "@/components/CategoryCarousel";
 import { ProviderCarousel } from "@/components/ProviderCarousel";
+import { ServiceCarousel } from "@/components/ServiceCarousel";
+import { groupProviderServices } from "@/lib/service-discovery";
 import { loadPriorityCatalog } from "@/lib/catalog.functions";
 import heroBanner from "@/assets/hero-banner-serrana-v2.png.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
@@ -89,6 +91,7 @@ function Index() {
     products: allProducts,
     providers: allProviders,
     serviceCategories,
+    providerServices,
     banners,
   } = Route.useLoaderData();
   const adBanners = useMemo(() => visibleBanners(banners, Date.now()), [banners]);
@@ -122,6 +125,8 @@ function Index() {
   const products = allProducts.filter((p) => p.active !== false && visibleStoreIds.has(p.storeId));
   const { featured, common } = useMemo(() => partitionProducts(products, seed), [products, seed]);
   const providers = useMemo(() => allProviders.filter((p) => !p.blocked), [allProviders]);
+  const providerById = Object.fromEntries(providers.map((provider) => [provider.id, provider]));
+  const serviceSections = useMemo(() => groupProviderServices(providerServices, serviceCategories, providers), [providerServices, serviceCategories, providers]);
   const storeById = useMemo(
     () => Object.fromEntries(stores.map((s) => [s.id, s])),
     [stores],
@@ -247,7 +252,7 @@ function Index() {
         <CategoryCarousel products={featured} storeById={storeById} />
       </section>}
       {/* Produtos comuns intercalados com prestadores */}
-      {sections.length === 0 && providerSections.length === 0 && featured.length === 0 ? (
+      {sections.length === 0 && providerSections.length === 0 && serviceSections.length === 0 && featured.length === 0 ? (
         <section className="container mx-auto px-4 py-16 text-center">
           <p className="text-muted-foreground">Nenhum produto cadastrado ainda.</p>
         </section>
@@ -256,14 +261,31 @@ function Index() {
           const interleaved: Array<
             | { kind: "product"; data: (typeof sections)[number] }
             | { kind: "provider"; data: (typeof providerSections)[number] }
+            | { kind: "service"; data: (typeof serviceSections)[number] }
           > = [];
-          const max = Math.max(sections.length, providerSections.length);
+          const max = Math.max(sections.length, providerSections.length, serviceSections.length);
           for (let i = 0; i < max; i++) {
-            if (i < sections.length) interleaved.push({ kind: "product", data: sections[i] });
-            if (i < providerSections.length)
-              interleaved.push({ kind: "provider", data: providerSections[i] });
+            const productSection = sections[i];
+            const providerSection = providerSections[i];
+            const serviceSection = serviceSections[i];
+            if (productSection) interleaved.push({ kind: "product", data: productSection });
+            if (providerSection) interleaved.push({ kind: "provider", data: providerSection });
+            if (serviceSection) interleaved.push({ kind: "service", data: serviceSection });
           }
           return interleaved.map((item) => {
+            if (item.kind === "service") {
+              const { category, services } = item.data;
+              const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Wrench;
+              return (
+                <section key={`services-${category.id}`} className="container mx-auto px-4 py-6" aria-label={`Serviços — ${category.name}`}>
+                  <div className="mb-4 flex items-center gap-2">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icon className="h-4 w-4" /></span>
+                    <h2 className="min-w-0 text-lg font-bold sm:text-xl md:text-2xl">Serviços — {category.name}</h2>
+                  </div>
+                  <ServiceCarousel services={services} providerById={providerById} />
+                </section>
+              );
+            }
             if (item.kind === "product") {
               const { category, products } = item.data;
               const Icon =
