@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Corrigir a abertura dos perfis, especialmente HR Soluções Elétricas, e validar o carregamento real de lojas e prestadores.
+
 - [x] Preservar imagem anexada e link no compartilhamento de perfis; novo toque após preparação das fotos, sem troca silenciosa por texto, validado no computador e celular simulado.
 
 - [x] Organizar serviços criados por categoria na página inicial e nos perfis de prestadores; categorias vazias ocultas e serviços sem categoria preservados.

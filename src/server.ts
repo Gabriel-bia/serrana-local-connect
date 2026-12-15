@@ -40,7 +40,8 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 // Content-Security-Policy: 'unsafe-inline' on script-src/style-src is required
 // because the SSR framework injects hydration data and critical CSS inline;
 // a nonce/hash-based policy would need framework-level support we don't have
-// here. connect-src/websocket allow any *.supabase.co project (REST + Realtime).
+// here. connect-src/websocket allow the Lovable Cloud backend and any
+// *.supabase.co project (REST + Realtime).
 // Verify in prod (browser console) that nothing is unexpectedly blocked.
 const SECURITY_HEADERS: Record<string, string> = {
   "Content-Security-Policy": [
@@ -49,7 +50,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+    "connect-src 'self' https://*.lovable.cloud wss://*.lovable.cloud https://*.supabase.co wss://*.supabase.co",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
