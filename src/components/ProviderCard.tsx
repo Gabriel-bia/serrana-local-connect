@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { Provider } from "@/data/seed";
 import { ShareButton } from "@/components/ShareButton";
 import { providerShareMessage, publicProfileUrl, profileShareImage } from "@/lib/discovery";
+import { cardImageUrl } from "@/lib/card-image";
 
 export function ProviderCard({
   provider,
@@ -19,15 +20,18 @@ export function ProviderCard({
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <img
-          src={cover}
+          src={cardImageUrl(cover, 480, 360)}
           alt={provider.name}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         {provider.photo && (
           <img
-            src={provider.photo}
+            src={cardImageUrl(provider.photo, 96, 96)}
             alt=""
+            loading="lazy"
+            decoding="async"
             className="absolute bottom-2 left-2 h-10 w-10 rounded-full border-2 border-white object-cover shadow"
           />
         )}

@@ -9,7 +9,7 @@ import { ProviderCarousel } from "@/components/ProviderCarousel";
 import { ServiceCarousel } from "@/components/ServiceCarousel";
 import { groupProviderServices } from "@/lib/service-discovery";
 import { loadPriorityCatalog } from "@/lib/catalog.functions";
-import heroBanner from "@/assets/hero-banner-serrana-v2.png.asset.json";
+import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
 import { partitionProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
@@ -18,13 +18,14 @@ import { visibleBanners } from "@/lib/banners";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [
+      { rel: "preload", as: "image", href: heroBanner.url, fetchpriority: "high" },
+    ],
     meta: [
       { title: "Serrana Express — Vitrine digital da sua cidade" },
       { name: "description", content: "Encontre produtos, lojas e serviços locais em um só lugar. Fale direto com a loja pelo WhatsApp." },
       { property: "og:title", content: "Serrana Express" },
       { property: "og:description", content: "Vitrine digital de produtos, lojas e serviços locais." },
-      { property: "og:image", content: heroBanner.url },
-      { name: "twitter:image", content: heroBanner.url },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -175,8 +176,10 @@ function Index() {
             src={heroBanner.url}
             alt="Serrana Express — Encontre produtos e serviços da sua cidade em um só lugar"
             className="block w-full h-auto object-cover"
-            width={1600}
-            height={900}
+            width={1717}
+            height={916}
+            loading="eager"
+            fetchPriority="high"
           />
           {/* Acesso administrativo oculto: pressione e segure por 3s */}
           <button

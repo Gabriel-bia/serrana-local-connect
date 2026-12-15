@@ -1,6 +1,7 @@
 import type { ProviderWork } from "@/data/seed";
 import { ShareButton } from "@/components/ShareButton";
 import { workShareMessage, publicProfileUrl } from "@/lib/discovery";
+import { cardImageUrl } from "@/lib/card-image";
 
 export function WorkCard({ work }: { work: ProviderWork }) {
   const date = work.date
@@ -10,9 +11,10 @@ export function WorkCard({ work }: { work: ProviderWork }) {
     <div className="group block overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] transition hover:-translate-y-1 hover:shadow-[var(--shadow-glow)]">
       <div className="relative aspect-square overflow-hidden bg-muted">
         <img
-          src={work.image}
+          src={cardImageUrl(work.image)}
           alt={work.title}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
       </div>

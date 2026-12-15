@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { Store } from "@/data/seed";
 import { ShareButton } from "@/components/ShareButton";
 import { storeShareMessage, publicProfileUrl, profileShareImage } from "@/lib/discovery";
+import { cardImageUrl } from "@/lib/card-image";
 
 export function StoreCard({ store, categoryName }: { store: Store; categoryName?: string }) {
   const cover = store.banner || store.logo;
@@ -13,9 +14,10 @@ export function StoreCard({ store, categoryName }: { store: Store; categoryName?
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <img
-          src={cover}
+          src={cardImageUrl(cover, 480, 360)}
           alt={store.name}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
       </div>

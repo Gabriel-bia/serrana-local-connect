@@ -2,6 +2,7 @@ import { AdminSearchBar } from "@/components/AdminSearchBar";
 import { Button } from "@/components/ui/button";
 import { matchesAdminSearch, type AdminFilters } from "@/lib/admin-search";
 import { pageHead } from "@/lib/page-head";
+import { cardImageUrl } from "@/lib/card-image";
 import { createFileRoute, Outlet, useMatches, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { Pencil, Plus, Trash2, LogOut, ExternalLink, Upload, Lock, Unlock, ChevronLeft } from "lucide-react";
@@ -311,7 +312,7 @@ function ImageUploadField({
         </div>
         {value ? (
           <img
-            src={value}
+            src={cardImageUrl(value, 192, 192)}
             alt="Prévia"
             className="h-24 w-24 rounded-lg border border-border object-cover"
             onError={(e) => ((e.currentTarget.style.display = "none"))}
@@ -357,7 +358,7 @@ function ProductsAdmin() {
             {filtered.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Nenhum registro encontrado.</td></tr>}
             {filtered.map((p) => (
               <tr key={p.id} className="border-t border-border">
-                <td className="p-3"><div className="flex items-center gap-2"><img src={p.image} className="h-10 w-10 rounded object-cover" alt="" /><div><span>{p.name}</span><div className="text-xs text-muted-foreground">Código: {p.id}</div></div></div></td>
+                <td className="p-3"><div className="flex items-center gap-2"><img src={cardImageUrl(p.image, 80, 80)} className="h-10 w-10 rounded object-cover" alt="" loading="lazy" decoding="async" /><div><span>{p.name}</span><div className="text-xs text-muted-foreground">Código: {p.id}</div></div></div></td>
                 <td className="p-3 text-muted-foreground">{stores.find((s) => s.id === p.storeId)?.name}</td>
                 <td className="p-3 font-semibold">{p.price > 0 ? formatPrice(p.price) : "A combinar"}</td>
                 <td className="p-3">{p.featured ? "Sim" : "Não"}</td>
@@ -481,7 +482,7 @@ function StoresAdmin() {
               <tr key={s.id} className="border-t border-border">
                 <td className="p-3">
                   <div className="flex items-center gap-2">
-                    <img src={s.logo} className="h-10 w-10 rounded object-cover" alt="" />
+                    <img src={cardImageUrl(s.logo, 80, 80)} className="h-10 w-10 rounded object-cover" alt="" loading="lazy" decoding="async" />
                     <div className="min-w-0">
                       <div className="font-medium truncate">{s.name}</div>
                       <div className="text-xs text-muted-foreground sm:hidden">{categories.find((c) => c.id === s.categoryId)?.name}</div>
@@ -634,7 +635,7 @@ function StoreForm({ initial, onSave, onCancel }: { initial: Store; onSave: (s: 
           {products.map((p) => (
             <label key={p.id} className="flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted cursor-pointer">
               <input type="checkbox" checked={linkedIds.includes(p.id)} onChange={() => toggleLink(p.id)} />
-              <img src={p.image} className="h-6 w-6 rounded object-cover" alt="" />
+              <img src={cardImageUrl(p.image, 48, 48)} className="h-6 w-6 rounded object-cover" alt="" loading="lazy" decoding="async" />
               <span className="flex-1 truncate">{p.name}</span>
               <span className="text-xs text-muted-foreground">{formatPrice(p.price)}</span>
             </label>
@@ -802,7 +803,7 @@ function ServicesAdmin() {
               <tr key={sv.id} className="border-t border-border">
                 <td className="p-3">
                   <div className="flex items-center gap-2">
-                    <img src={sv.image} className="h-10 w-10 rounded object-cover" alt="" />
+                    <img src={cardImageUrl(sv.image, 80, 80)} className="h-10 w-10 rounded object-cover" alt="" loading="lazy" decoding="async" />
                     <div>
                       <div className="font-medium">{sv.name}</div>
                       <div className="text-xs text-muted-foreground">{serviceCategories.find((c) => c.id === sv.categoryId)?.name}</div>
@@ -901,7 +902,7 @@ function BannersAdmin() {
             {filtered.map((b) => (
               <tr key={b.id} className="border-t border-border">
                 <td className="p-3">{b.position ?? 0}</td>
-                <td className="p-3"><div className="flex items-center gap-2">{b.image && <img src={b.image} alt="" className="h-10 w-20 rounded object-cover" />}<div className="min-w-0"><div className="font-medium truncate">{b.title}</div><div className="text-xs text-muted-foreground truncate">{b.link}</div></div></div></td>
+                <td className="p-3"><div className="flex items-center gap-2">{b.image && <img src={cardImageUrl(b.image, 160, 80)} alt="" className="h-10 w-20 rounded object-cover" loading="lazy" decoding="async" />}<div className="min-w-0"><div className="font-medium truncate">{b.title}</div><div className="text-xs text-muted-foreground truncate">{b.link}</div></div></div></td>
                 <td className="p-3"><button type="button" onClick={() => dataApi.upsert("banners", { ...b, active: b.active === false })} className={b.active === false ? "text-xs text-muted-foreground underline" : "text-xs font-semibold text-primary underline"}>{b.active === false ? "Inativo" : "Ativo"}</button></td>
                 <td className="p-3 text-right">
                   <button onClick={() => setEditing(b)} className="mr-2 text-primary"><Pencil className="h-4 w-4" /></button>
@@ -996,7 +997,7 @@ function ProvidersAdmin() {
               <tr key={p.id} className="border-t border-border">
                 <td className="p-3">
                   <div className="flex items-center gap-2">
-                    <img src={p.photo} className="h-10 w-10 rounded-full object-cover" alt="" />
+                    <img src={cardImageUrl(p.photo, 80, 80)} className="h-10 w-10 rounded-full object-cover" alt="" loading="lazy" decoding="async" />
                     <div className="min-w-0">
                       <div className="font-medium truncate">{p.name}</div>
                       <div className="text-xs text-muted-foreground">{p.city}</div>
@@ -1200,7 +1201,7 @@ function ProviderManage({ provider, onBack }: { provider: Provider; onBack: () =
           <ChevronLeft className="h-4 w-4" /> Voltar
         </button>
         <div className="flex items-center gap-2">
-          <img src={provider.photo} className="h-10 w-10 rounded-full object-cover" alt="" />
+          <img src={cardImageUrl(provider.photo, 80, 80)} className="h-10 w-10 rounded-full object-cover" alt="" loading="lazy" decoding="async" />
           <div>
             <div className="font-semibold">{provider.name}</div>
             <div className="text-xs text-muted-foreground">Gerenciar serviços e trabalhos</div>
@@ -1228,7 +1229,7 @@ function ProviderManage({ provider, onBack }: { provider: Provider; onBack: () =
                 <tr key={s.id} className="border-t border-border">
                   <td className="p-3">
                     <div className="flex items-center gap-2">
-                      <img src={s.image} className="h-10 w-10 rounded object-cover" alt="" />
+                      <img src={cardImageUrl(s.image, 80, 80)} className="h-10 w-10 rounded object-cover" alt="" loading="lazy" decoding="async" />
                       <div>
                         <div className="font-medium">{s.name}</div>
                         <div className="text-xs text-muted-foreground">{serviceCategories.find((c) => c.id === s.categoryId)?.name}</div>
@@ -1307,7 +1308,7 @@ function ProviderManage({ provider, onBack }: { provider: Provider; onBack: () =
                 <tr key={w.id} className="border-t border-border">
                   <td className="p-3">
                     <div className="flex items-center gap-2">
-                      <img src={w.image} className="h-10 w-10 rounded object-cover" alt="" />
+                      <img src={cardImageUrl(w.image, 80, 80)} className="h-10 w-10 rounded object-cover" alt="" loading="lazy" decoding="async" />
                       <div>
                         <div className="font-medium">{w.title}</div>
                         <div className="text-xs text-muted-foreground line-clamp-1">{w.description}</div>

@@ -49,6 +49,9 @@ function notify() {
   listeners.forEach((l) => l());
 }
 function subscribe(l: () => void) {
+  // Só baixa o catálogo no navegador quando uma tela realmente consome esta
+  // fonte. A home já recebe os mesmos dados no HTML pelo loader do servidor.
+  ensureLoaded();
   listeners.add(l);
   return () => listeners.delete(l);
 }
@@ -403,8 +406,6 @@ function ensureLoaded() {
 }
 
 
-
-ensureLoaded();
 
 export function useData(): DataShape {
   return useSyncExternalStore(

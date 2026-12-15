@@ -6,6 +6,7 @@ import { logWhatsappClick } from "@/lib/whatsapp-clicks";
 import { itemContactMessage } from "@/lib/whatsapp";
 import { ShareButton } from "@/components/ShareButton";
 import { serviceShareMessage, publicServiceUrl } from "@/lib/discovery";
+import { cardImageUrl } from "@/lib/card-image";
 
 export function ServiceOfferCard({
   service,
@@ -23,9 +24,10 @@ export function ServiceOfferCard({
     >
       <div className="relative aspect-square overflow-hidden bg-muted">
         <img
-          src={service.image}
+          src={cardImageUrl(service.image)}
           alt={service.name}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         {service.featured && (

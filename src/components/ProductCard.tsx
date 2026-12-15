@@ -8,6 +8,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { productShareMessage, publicProductUrl } from "@/lib/discovery";
 import { productWhatsapp } from "@/lib/product-contact";
 import { itemContactMessage } from "@/lib/whatsapp";
+import { cardImageUrl } from "@/lib/card-image";
 
 
 export type ProductSelection = { active: boolean; selected: boolean; toggle: () => void };
@@ -59,9 +60,10 @@ export function ProductCard({ product, store, selection }: { product: Product; s
       <div className="relative aspect-square overflow-hidden bg-muted">
         <img
           draggable={false}
-          src={product.image}
+          src={cardImageUrl(product.image)}
           alt={product.name}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         {selection?.active && <span className={`absolute right-2 bottom-2 flex h-7 w-7 items-center justify-center rounded-full border-2 ${selection.selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`} aria-hidden="true">{selection.selected && <Check className="h-4 w-4" />}</span>}
