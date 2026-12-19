@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { matchesAdminSearch, type AdminFilters } from "@/lib/admin-search";
 import { pageHead } from "@/lib/page-head";
 import { cardImageUrl } from "@/lib/card-image";
-import { createFileRoute, Outlet, useMatches, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useMatches, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { Pencil, Plus, Trash2, LogOut, ExternalLink, Upload, Lock, Unlock, ChevronLeft } from "lucide-react";
 import { AdminAuthGate, useAdminLogout } from "@/components/AdminAuthGate";
@@ -328,6 +328,8 @@ function ImageUploadField({
 /* ---------------- Products ---------------- */
 
 function ProductsAdmin() {
+  const router = useRouter();
+  const [saveNotice, setSaveNotice] = useState("");
   const { products, stores, categories, storeCategories } = useData();
   const [filters, setFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
   const filtered = products.filter((p) => matchesAdminSearch([p.id, p.name, categories.find((c) => c.id === p.categoryId)?.name, storeCategories.find((c) => c.id === p.storeCategoryId)?.name], filters, [p.categoryId], p.active !== false));
@@ -349,6 +351,7 @@ function ProductsAdmin() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        {saveNotice && <p role="status" className="px-3 pt-3 text-sm text-primary">{saveNotice}</p>}
         <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} categories={categories} status />
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
@@ -384,17 +387,24 @@ function ProductsAdmin() {
           key={editing.id || "new"}
           initial={editing}
           onCancel={() => setEditing(null)}
-          onSave={(p) => { dataApi.upsert("products", { ...p, id: p.id || newId() }); setEditing(null); }}
+          onSave={async (p) => {
+            await dataApi.upsert("products", { ...p, id: p.id || newId() });
+            await router.invalidate();
+            setEditing(null);
+            setSaveNotice("Produto salvo. Os destaques foram atualizados.");
+          }}
         />
       )}
     </div>
   );
 }
 
-function ProductForm({ initial, onSave, onCancel }: { initial: Product; onSave: (p: Product) => void; onCancel: () => void }) {
+function ProductForm({ initial, onSave, onCancel }: { initial: Product; onSave: (p: Product) => Promise<void>; onCancel: () => void }) {
   const { stores, categories, storeCategories } = useData();
   const [p, setP] = useState<Product>(initial);
   const [aCombinar, setACombinar] = useState(!(initial.price > 0));
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const storeCats = storeCategories
     .filter((sc) => sc.storeId === p.storeId)
     .sort((a, b) => a.position - b.position);
@@ -406,13 +416,22 @@ function ProductForm({ initial, onSave, onCancel }: { initial: Product; onSave: 
   }, [p.storeId, storeCats, p.storeCategoryId]);
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        if (saving) return;
         if (!isValidWhatsappLink(p.whatsapp.trim())) {
           alert("Informe um Link do WhatsApp válido (https://wa.me/... ou https://api.whatsapp.com/...).");
           return;
         }
-        onSave({ ...p, whatsapp: p.whatsapp.trim(), price: aCombinar ? 0 : p.price, originalPrice: aCombinar ? undefined : p.originalPrice });
+        setSaving(true);
+        setSaveError("");
+        try {
+          await onSave({ ...p, whatsapp: p.whatsapp.trim(), price: aCombinar ? 0 : p.price, originalPrice: aCombinar ? undefined : p.originalPrice });
+        } catch {
+          setSaveError("Não foi possível salvar o produto. O destaque ainda não foi confirmado. Tente novamente.");
+        } finally {
+          setSaving(false);
+        }
       }}
       className="rounded-xl border border-border bg-card p-4 space-y-3 h-fit sticky top-20"
     >
@@ -450,9 +469,10 @@ function ProductForm({ initial, onSave, onCancel }: { initial: Product; onSave: 
       </Field>
       <WhatsAppLinkField value={p.whatsapp} onChange={(v) => setP({ ...p, whatsapp: v })} />
       <Field label="Link externo (opcional)"><input className={inputClass} value={p.externalLink ?? ""} onChange={(e) => setP({ ...p, externalLink: e.target.value })} /></Field>
+      {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
       <div className="flex gap-2 pt-2">
-        <button type="submit" className="flex-1 rounded-lg bg-primary py-2 font-semibold text-primary-foreground hover:opacity-90">Salvar</button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-border px-3 py-2 font-medium hover:bg-muted">Cancelar</button>
+        <button type="submit" disabled={saving} className="flex-1 rounded-lg bg-primary py-2 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60">{saving ? "Salvando…" : "Salvar"}</button>
+        <button type="button" disabled={saving} onClick={onCancel} className="rounded-lg border border-border px-3 py-2 font-medium hover:bg-muted disabled:opacity-60">Cancelar</button>
       </div>
     </form>
   );
@@ -462,6 +482,7 @@ function ProductForm({ initial, onSave, onCancel }: { initial: Product; onSave: 
 /* ---------------- Stores ---------------- */
 
 function StoresAdmin() {
+  const router = useRouter();
   const { stores, categories } = useData();
   const [filters, setFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
   const filtered = stores.filter((s) => matchesAdminSearch([s.name, s.whatsapp, s.address], filters, [s.categoryId], !s.blocked));
@@ -523,17 +544,18 @@ function StoresAdmin() {
         </div>
       </div>
       {editing && (
-        <StoreForm key={editing.id || "new"} initial={editing} onCancel={() => setEditing(null)} onSave={(s, linkedIds) => {
+        <StoreForm key={editing.id || "new"} initial={editing} onCancel={() => setEditing(null)} onSave={async (s, linkedIds) => {
           const id = s.id || newId();
-          dataApi.upsert("stores", { ...s, id });
+          await dataApi.upsert("stores", { ...s, id });
           // Atualiza vínculo dos produtos selecionados.
           const current = dataApi.get().products;
           for (const prod of current) {
             const shouldLink = linkedIds.includes(prod.id);
             if (shouldLink && prod.storeId !== id) {
-              dataApi.upsert("products", { ...prod, storeId: id, whatsapp: s.whatsapp || prod.whatsapp });
+              await dataApi.upsert("products", { ...prod, storeId: id, whatsapp: s.whatsapp || prod.whatsapp });
             }
           }
+          await router.invalidate();
           setEditing(null);
         }} />
       )}
@@ -541,9 +563,11 @@ function StoresAdmin() {
   );
 }
 
-function StoreForm({ initial, onSave, onCancel }: { initial: Store; onSave: (s: Store, linkedProductIds: string[]) => void; onCancel: () => void }) {
+function StoreForm({ initial, onSave, onCancel }: { initial: Store; onSave: (s: Store, linkedProductIds: string[]) => Promise<void>; onCancel: () => void }) {
   const { categories, products, storeCategories } = useData();
   const [s, setS] = useState<Store>(initial);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [linkedIds, setLinkedIds] = useState<string[]>(
     () => products.filter((p) => p.storeId === initial.id).map((p) => p.id),
   );
@@ -580,13 +604,22 @@ function StoreForm({ initial, onSave, onCancel }: { initial: Store; onSave: (s: 
   }
 
   return (
-    <form onSubmit={(e) => {
+    <form onSubmit={async (e) => {
       e.preventDefault();
+      if (saving) return;
       if (!isValidWhatsappLink(s.whatsapp.trim())) {
         alert("Informe um Link do WhatsApp válido (https://wa.me/... ou https://api.whatsapp.com/...).");
         return;
       }
-      onSave({ ...s, whatsapp: s.whatsapp.trim() }, linkedIds);
+      setSaving(true);
+      setSaveError("");
+      try {
+        await onSave({ ...s, whatsapp: s.whatsapp.trim() }, linkedIds);
+      } catch {
+        setSaveError("Não foi possível concluir o salvamento da loja. Tente novamente.");
+      } finally {
+        setSaving(false);
+      }
     }} className="rounded-xl border border-border bg-card p-4 space-y-3 h-fit lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
       <h3 className="font-semibold">{s.id ? "Editar loja" : "Nova loja"}</h3>
       <Field label="Nome da loja"><input className={inputClass} value={s.name} onChange={(e) => setS({ ...s, name: e.target.value })} required /></Field>
@@ -601,6 +634,7 @@ function StoreForm({ initial, onSave, onCancel }: { initial: Store; onSave: (s: 
         <Field label="Destaque"><select className={inputClass} value={s.featured ? "1" : "0"} onChange={(e) => setS({ ...s, featured: e.target.value === "1" })}><option value="0">Não</option><option value="1">Sim</option></select></Field>
         <Field label="Status"><select className={inputClass} value={s.blocked ? "1" : "0"} onChange={(e) => setS({ ...s, blocked: e.target.value === "1" })}><option value="0">Ativa (visível)</option><option value="1">Bloqueada (oculta)</option></select></Field>
       </div>
+      <p className="text-xs text-muted-foreground">Ao destacar a loja, todos os seus produtos ativos aparecem em Produtos em destaque na página inicial. Lojas bloqueadas permanecem ocultas.</p>
 
       <div>
         <span className="text-xs font-medium text-muted-foreground">Categorias da loja</span>
@@ -644,9 +678,10 @@ function StoreForm({ initial, onSave, onCancel }: { initial: Store; onSave: (s: 
         <p className="mt-1 text-xs text-muted-foreground">Selecione os produtos que pertencem a esta loja.</p>
       </div>
 
+      {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
       <div className="flex gap-2 pt-2">
-        <button type="submit" className="flex-1 rounded-lg bg-primary py-2 font-semibold text-primary-foreground">Salvar</button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-border px-3 py-2 font-medium">Cancelar</button>
+        <button type="submit" disabled={saving} className="flex-1 rounded-lg bg-primary py-2 font-semibold text-primary-foreground disabled:opacity-60">{saving ? "Salvando…" : "Salvar"}</button>
+        <button type="button" disabled={saving} onClick={onCancel} className="rounded-lg border border-border px-3 py-2 font-medium disabled:opacity-60">Cancelar</button>
       </div>
     </form>
   );

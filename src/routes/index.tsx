@@ -11,7 +11,7 @@ import { groupProviderServices } from "@/lib/service-discovery";
 import { loadPriorityCatalog } from "@/lib/catalog.functions";
 import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
-import { partitionProducts } from "@/lib/discovery";
+import { partitionPublicProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
 import { visibleBanners } from "@/lib/banners";
 
@@ -122,9 +122,8 @@ function Index() {
   useEffect(() => cancelSecretPress, [cancelSecretPress]);
 
   const stores = allStores.filter((s) => !s.blocked);
-  const visibleStoreIds = new Set(stores.map((s) => s.id));
-  const products = allProducts.filter((p) => p.active !== false && visibleStoreIds.has(p.storeId));
-  const { featured, common } = useMemo(() => partitionProducts(products, seed), [products, seed]);
+  const { featured, common } = useMemo(() => partitionPublicProducts(allProducts, allStores, seed), [allProducts, allStores, seed]);
+  const products = [...featured, ...common];
   const providers = useMemo(() => allProviders.filter((p) => !p.blocked), [allProviders]);
   const providerById = Object.fromEntries(providers.map((provider) => [provider.id, provider]));
   const serviceSections = useMemo(() => groupProviderServices(providerServices, serviceCategories, providers), [providerServices, serviceCategories, providers]);

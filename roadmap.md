@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Corrigir a confirmação de salvamento dos produtos em destaque e atualizar a página inicial; sucesso e falha validados sem alterar cadastros reais.
+- [x] Incluir produtos de lojas destacadas na área de destaques, preservando os individuais e ocultando inativos e lojas bloqueadas; 84 produtos reais conferidos no computador e celular simulado.
+
 - [x] Acelerar a abertura e a rolagem da página inicial, removendo cargas duplicadas e reduzindo as imagens dos cards sem alterar o visual.
 
 - [x] Corrigir a abertura dos perfis, especialmente HR Soluções Elétricas, e validar o carregamento real de lojas e prestadores.

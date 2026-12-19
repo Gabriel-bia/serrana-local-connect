@@ -1,9 +1,36 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { orderProducts, partitionProducts, productShareMessage, profileShareImage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
+import { orderProducts, partitionProducts, partitionPublicProducts, productShareMessage, profileShareImage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
 
 const products = Array.from({ length: 24 }, (_, i) => ({ id: `p-${i}`, featured: i < 8, categoryId: `c-${i % 3}` }));
 describe("product discovery rules", () => {
+  it("shows all active products of a featured store as featured without changing their saved flags", () => {
+    const items = [{ id: "a", storeId: "store", featured: false }, { id: "b", storeId: "store", featured: false }];
+    const result = partitionPublicProducts(items, [{ id: "store", featured: true }], 123);
+    assert.equal(result.featured.length, 2);
+    assert.equal(result.common.length, 0);
+    assert.ok(result.featured.every((p) => p.featured));
+    assert.ok(items.every((p) => !p.featured));
+  });
+  it("removing store highlight returns inherited products to categories but preserves individual highlights", () => {
+    const items = [{ id: "individual", storeId: "store", featured: true }, { id: "inherited", storeId: "store", featured: false }];
+    const result = partitionPublicProducts(items, [{ id: "store", featured: false }], 123);
+    assert.deepEqual(result.featured.map((p) => p.id), ["individual"]);
+    assert.deepEqual(result.common.map((p) => p.id), ["inherited"]);
+  });
+  it("never promotes inactive products or products from blocked or missing stores", () => {
+    const result = partitionPublicProducts([
+      { id: "inactive", storeId: "store", active: false, featured: true },
+      { id: "blocked", storeId: "blocked", active: true, featured: true },
+      { id: "missing", storeId: "missing", featured: true },
+    ], [{ id: "store", featured: true }, { id: "blocked", featured: true, blocked: true }], 123);
+    assert.deepEqual(result, { featured: [], common: [] });
+  });
+  it("keeps highlights from both sources together without duplicating products", () => {
+    const item = { id: "both", storeId: "store", featured: true };
+    const result = partitionPublicProducts([item, item], [{ id: "store", featured: true }], 123);
+    assert.equal(result.featured.length, 1);
+  });
   it("shares the store logo instead of its advertising banner", () => {
     assert.equal(profileShareImage({ logo: "https://example.com/logo.png", banner: "https://example.com/banner.png" }), "https://example.com/logo.png");
   });

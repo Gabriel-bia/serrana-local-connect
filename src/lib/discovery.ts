@@ -72,6 +72,19 @@ export function partitionProducts<T extends { id: string; featured?: boolean }>(
   return { featured: ordered.filter((p) => p.featured), common: ordered.filter((p) => !p.featured) };
 }
 
+/** Destaque herdado da loja apenas para exibição; nunca altera o cadastro do produto. */
+export function partitionPublicProducts<T extends { id: string; storeId: string; featured?: boolean; active?: boolean }>(
+  products: T[],
+  stores: { id: string; featured?: boolean; blocked?: boolean }[],
+  seed: number | null,
+) {
+  const visibleStores = new Map(stores.filter((s) => !s.blocked).map((s) => [s.id, s]));
+  const visible = products
+    .filter((p) => p.active !== false && visibleStores.has(p.storeId))
+    .map((p) => ({ ...p, featured: !!p.featured || !!visibleStores.get(p.storeId)?.featured }));
+  return partitionProducts(visible, seed);
+}
+
 export function toggleProduct(ids: Set<string>, id: string) {
   const next = new Set(ids);
   if (next.has(id)) next.delete(id);
