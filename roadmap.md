@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Preparar fotos compatíveis junto ao link, inclusive recém-selecionadas; três panos de microfibra, foto WebP, primeiro toque e seleção de dois produtos validados no computador e celular simulado. Conferidos os caminhos de destaques, busca, categorias, página do produto e seleção na loja; todos usam o mesmo compartilhamento. Recebimento dentro do WhatsApp em Android físico não verificado.
+
 - [x] Corrigir a confirmação de salvamento dos produtos em destaque e atualizar a página inicial; sucesso e falha validados sem alterar cadastros reais.
 - [x] Incluir produtos de lojas destacadas na área de destaques, preservando os individuais e ocultando inativos e lojas bloqueadas; 84 produtos reais conferidos no computador e celular simulado.
 

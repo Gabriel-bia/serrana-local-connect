@@ -1,21 +1,9 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Share2, Copy, MessageCircle, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { hasAllShareImages, imageSharePayload } from "@/lib/share-payload";
-
-async function fetchShareFile(imageUrl: string, index: number): Promise<File | null> {
-  try {
-    const response = await fetch(imageUrl);
-    if (!response.ok) return null;
-    const blob = await response.blob();
-    if (!blob.type.startsWith("image/")) return null;
-    const extension = blob.type.split("/")[1]?.split(";")[0] || "jpg";
-    return new File([blob], `produto-${index + 1}.${extension}`, { type: blob.type });
-  } catch {
-    return null;
-  }
-}
+import { fetchShareFile } from "@/lib/share-image";
 
 function isPublicImageUrl(imageUrl: string) {
   try {
@@ -54,9 +42,30 @@ export function ShareButton({
   const [imageReady, setImageReady] = useState(false);
   const [notice, setNotice] = useState("");
   const prepared = useRef<{ key: string; files: File[] } | null>(null);
+  const preparing = useRef<{ key: string; promise: Promise<File[]> } | null>(null);
   const images = [...new Set([imageUrl, ...(imageUrls ?? [])].filter((image): image is string => Boolean(image)))];
   const publicImages = images.filter(isPublicImageUrl);
   const imagesKey = JSON.stringify(images);
+  const prepareImages = useCallback(() => {
+    if (prepared.current?.key === imagesKey) return Promise.resolve(prepared.current.files);
+    if (preparing.current?.key === imagesKey) return preparing.current.promise;
+    const sources: string[] = JSON.parse(imagesKey);
+    const promise = Promise.all(sources.map(fetchShareFile)).then((results) => {
+      const files = results.filter((file): file is File => file !== null);
+      if (hasAllShareImages(files, sources.length)) prepared.current = { key: imagesKey, files };
+      return files;
+    }).finally(() => {
+      if (preparing.current?.promise === promise) preparing.current = null;
+    });
+    preparing.current = { key: imagesKey, promise };
+    return promise;
+  }, [imagesKey]);
+  useEffect(() => {
+    // Prepare only the one photo on detail/profile pages, not the entire catalog.
+    if (variant === "default" && images.length === 1 && typeof navigator.share === "function") {
+      void prepareImages();
+    }
+  }, [variant, images.length, prepareImages]);
   const content = text.includes(url) ? text : `${text}\n\n${url}`;
   const missingPhotoLinks = publicImages.filter((image) => !content.includes(image));
   const fallbackContent = missingPhotoLinks.length > 0
@@ -70,7 +79,7 @@ export function ShareButton({
       try {
         if (images.length > 0) {
           const cached = prepared.current;
-          const files = cached?.key === imagesKey ? cached.files : (await Promise.all(images.map(fetchShareFile))).filter((file): file is File => file !== null);
+          const files = cached?.key === imagesKey ? cached.files : await prepareImages();
           prepared.current = hasAllShareImages(files, images.length) ? { key: imagesKey, files } : null;
           if (hasAllShareImages(files, images.length) && typeof navigator.canShare === "function" && navigator.canShare({ files })) {
             // Fetching can consume the phone's transient user activation. A fresh
@@ -118,6 +127,8 @@ export function ShareButton({
       <button
         type="button"
         disabled={sharing}
+        onPointerEnter={() => { if (typeof navigator.share === "function") void prepareImages(); }}
+        onFocus={() => { if (typeof navigator.share === "function") void prepareImages(); }}
         onClick={(e) => {
           onClick?.(e);
           if (!e.defaultPrevented) void share();
