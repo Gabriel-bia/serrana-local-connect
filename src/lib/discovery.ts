@@ -57,14 +57,19 @@ function rank(value: string, seed: number) {
   return hash >>> 0;
 }
 
-export function orderProducts<T extends { id: string; featured?: boolean }>(products: T[], seed: number | null) {
-  const unique = [...new Map(products.map((p) => [p.id, p])).values()];
+export function orderBySeed<T>(items: T[], seed: number | null, key: (item: T) => string) {
+  const unique = [...new Map(items.map((item) => [key(item), item])).values()];
   if (seed === null) return unique;
   return unique.sort((a, b) => {
-    const keyA = `${a.featured ? "featured" : "common"}:${a.id}`;
-    const keyB = `${b.featured ? "featured" : "common"}:${b.id}`;
-    return rank(keyA, seed) - rank(keyB, seed) || a.id.localeCompare(b.id);
+    const keyA = key(a);
+    const keyB = key(b);
+    return rank(keyA, seed) - rank(keyB, seed) || keyA.localeCompare(keyB);
   });
+}
+
+export function orderProducts<T extends { id: string; featured?: boolean }>(products: T[], seed: number | null) {
+  const unique = [...new Map(products.map((product) => [product.id, product])).values()];
+  return orderBySeed(unique, seed, (product) => `${product.featured ? "featured" : "common"}:${product.id}`);
 }
 
 export function partitionProducts<T extends { id: string; featured?: boolean }>(products: T[], seed: number | null) {

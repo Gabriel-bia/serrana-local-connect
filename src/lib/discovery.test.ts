@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { orderProducts, partitionProducts, partitionPublicProducts, productShareMessage, profileShareImage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
+import { orderBySeed, orderProducts, partitionProducts, partitionPublicProducts, productShareMessage, profileShareImage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
 
 const products = Array.from({ length: 24 }, (_, i) => ({ id: `p-${i}`, featured: i < 8, categoryId: `c-${i % 3}` }));
 describe("product discovery rules", () => {
@@ -62,6 +62,23 @@ describe("product discovery rules", () => {
   });
   it("common products never affect the order of featured products", () => {
     assert.deepEqual(partitionProducts(products, 123).featured, partitionProducts(products.filter((p) => p.featured), 123).featured);
+  });
+  it("changes provider positions between visits and keeps them stable during navigation", () => {
+    const providers = Array.from({ length: 24 }, (_, i) => ({ id: `provider-${i}` }));
+    const key = (provider: { id: string }) => `provider:${provider.id}`;
+    const firstVisit = orderBySeed(providers, 123, key);
+    assert.deepEqual(firstVisit, orderBySeed([...providers].reverse(), 123, key));
+    assert.notDeepEqual(firstVisit.map((p) => p.id), orderBySeed(providers, 456, key).map((p) => p.id));
+    assert.equal(new Set(firstVisit.map((p) => p.id)).size, providers.length);
+  });
+  it("changes topic positions without dropping or duplicating topics", () => {
+    const topics = Array.from({ length: 12 }, (_, i) => ({ category: { id: `topic-${i}` } }));
+    const key = (section: { category: { id: string } }) => `topic:${section.category.id}`;
+    const firstVisit = orderBySeed(topics, 123, key);
+    const secondVisit = orderBySeed(topics, 456, key);
+    assert.notDeepEqual(firstVisit.map(key), secondVisit.map(key));
+    assert.deepEqual([...firstVisit.map(key)].sort(), [...secondVisit.map(key)].sort());
+    assert.equal(new Set(firstVisit.map(key)).size, topics.length);
   });
   it("tapping toggles a selection without duplicating entries", () => {
     const one = toggleProduct(new Set(), "p-1");

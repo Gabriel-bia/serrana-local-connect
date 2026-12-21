@@ -7,6 +7,8 @@ import { ProviderCard } from "@/components/ProviderCard";
 import { useData } from "@/lib/store";
 import { z } from "zod";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { useDiscovery } from "@/components/DiscoveryProvider";
+import { orderBySeed } from "@/lib/discovery";
 
 const searchSchema = z.object({
   q: fallback(z.string(), "").default(""),
@@ -39,8 +41,12 @@ function PrestadoresPage() {
   const [q, setQ] = useState(search.q);
   const [cat, setCat] = useState(search.cat);
   const [city, setCity] = useState(search.city);
+  const { seed } = useDiscovery();
 
-  const providers = useMemo(() => allProviders.filter((p) => !p.blocked), [allProviders]);
+  const providers = useMemo(
+    () => orderBySeed(allProviders.filter((p) => !p.blocked), seed, (provider) => `provider:${provider.id}`),
+    [allProviders, seed],
+  );
 
   const cities = useMemo(
     () =>

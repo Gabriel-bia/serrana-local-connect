@@ -11,7 +11,7 @@ import { groupProviderServices } from "@/lib/service-discovery";
 import { loadPriorityCatalog } from "@/lib/catalog.functions";
 import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
-import { partitionPublicProducts } from "@/lib/discovery";
+import { orderBySeed, partitionPublicProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
 import { visibleBanners } from "@/lib/banners";
 
@@ -124,9 +124,18 @@ function Index() {
   const stores = allStores.filter((s) => !s.blocked);
   const { featured, common } = useMemo(() => partitionPublicProducts(allProducts, allStores, seed), [allProducts, allStores, seed]);
   const products = [...featured, ...common];
-  const providers = useMemo(() => allProviders.filter((p) => !p.blocked), [allProviders]);
+  const providers = useMemo(
+    () => orderBySeed(allProviders.filter((p) => !p.blocked), seed, (provider) => `provider:${provider.id}`),
+    [allProviders, seed],
+  );
   const providerById = Object.fromEntries(providers.map((provider) => [provider.id, provider]));
-  const serviceSections = useMemo(() => groupProviderServices(providerServices, serviceCategories, providers), [providerServices, serviceCategories, providers]);
+  const serviceSections = useMemo(() => {
+    const grouped = groupProviderServices(providerServices, serviceCategories, providers);
+    return orderBySeed(grouped, seed, (section) => `service-topic:${section.category.id}`).map((section) => ({
+      ...section,
+      services: orderBySeed(section.services, seed, (service) => `service:${service.id}`),
+    }));
+  }, [providerServices, serviceCategories, providers, seed]);
   const storeById = useMemo(
     () => Object.fromEntries(stores.map((s) => [s.id, s])),
     [stores],
@@ -140,13 +149,14 @@ function Index() {
       list.push(p);
       byCat.set(p.categoryId, list);
     }
-    return categories
+    const grouped = categories
       .map((cat) => {
         const list = byCat.get(cat.id) ?? [];
         return { category: cat, products: list };
       })
       .filter((s) => s.products.length > 0);
-  }, [common, categories]);
+    return orderBySeed(grouped, seed, (section) => `product-topic:${section.category.id}`);
+  }, [common, categories, seed]);
 
   // Agrupar prestadores por categoria de serviço (dinâmico, ignora vazias)
   const providerSections = useMemo(() => {
@@ -158,10 +168,11 @@ function Index() {
         byCat.set(cid, list);
       }
     }
-    return serviceCategories
+    const grouped = serviceCategories
       .map((cat) => ({ category: cat, providers: (byCat.get(cat.id) ?? []).slice(0, 20) }))
       .filter((s) => s.providers.length > 0);
-  }, [providers, serviceCategories]);
+    return orderBySeed(grouped, seed, (section) => `provider-topic:${section.category.id}`);
+  }, [providers, serviceCategories, seed]);
 
 
   return (
