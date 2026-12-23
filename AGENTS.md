@@ -16,3 +16,4 @@
 - Keep prepared share files in the button's local ref; if fetching expires user activation, request a fresh tap before native file sharing, and never silently replace requested images with text-only shares.
 - Keep product selection local to each store page and pass optional selection controls through the existing carousel and product card; no catalog writes or authentication changes are required.
 - Serve storage-derived thumbnails in public cards and administrative listings through the shared card-image helper; keep original image URLs for detail views and sharing, and initialize the browser catalog store only when a screen subscribes to it.
+- Render the home hero before the catalog and stream the deferred loader result through an Await boundary so database latency does not block the LCP image.

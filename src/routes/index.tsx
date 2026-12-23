@@ -1,6 +1,6 @@
-import { createFileRoute, Link, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
+import { Await, createFileRoute, Link, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
 import { Search, ShoppingBag, Store as StoreIcon, Wrench, MapPin } from "lucide-react";
-import { useState, useMemo, useRef, useEffect, useCallback } from "react";
+import { Suspense, useState, useMemo, useRef, useEffect, useCallback } from "react";
 import * as Icons from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -8,7 +8,7 @@ import { CategoryCarousel } from "@/components/CategoryCarousel";
 import { ProviderCarousel } from "@/components/ProviderCarousel";
 import { ServiceCarousel } from "@/components/ServiceCarousel";
 import { groupProviderServices } from "@/lib/service-discovery";
-import { loadPriorityCatalog } from "@/lib/catalog.functions";
+import { loadPriorityCatalog, type CatalogData } from "@/lib/catalog.functions";
 import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
 import { orderBySeed, partitionPublicProducts } from "@/lib/discovery";
@@ -30,12 +30,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  // Carrega o catálogo no servidor: o primeiro HTML já vem com produtos e lojas.
-  loader: async () => loadPriorityCatalog(),
-  pendingMs: 0,
-  pendingComponent: LoadingScreen,
+  // O banner é renderizado imediatamente; o catálogo chega em streaming.
+  loader: () => ({ catalog: loadPriorityCatalog() }),
   errorComponent: CatalogError,
-  component: Index,
+  component: HomePage,
 });
 
 const shortcuts = [
@@ -45,20 +43,14 @@ const shortcuts = [
   { icon: MapPin, label: "Perto de Você", href: "/categorias" },
 ] as const;
 
-function LoadingScreen() {
+function CatalogFallback() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-background px-4 text-center">
-      <span className="inline-flex h-20 w-20 animate-pulse items-center justify-center rounded-2xl bg-primary text-3xl font-extrabold text-primary-foreground shadow-[var(--shadow-glow)]">
-        SE
-      </span>
-      <div className="space-y-1">
-        <p className="text-lg font-semibold text-foreground sm:text-xl">
-          Personalizando os melhores produtos para você
-        </p>
-        <p className="text-sm text-muted-foreground">Serrana Express — preparando o catálogo…</p>
-      </div>
-      <div className="h-1 w-44 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-        <div className="h-full w-1/3 rounded-full bg-primary [animation:loading-slide_1.1s_ease-in-out_infinite]" />
+    <div className="container mx-auto flex min-h-[360px] items-center justify-center px-4 py-12 text-center" role="status">
+      <div className="space-y-3">
+        <p className="text-sm font-semibold text-muted-foreground">Personalizando os melhores produtos para você</p>
+        <div className="mx-auto h-1 w-44 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+          <div className="h-full w-1/3 rounded-full bg-primary [animation:loading-slide_1.1s_ease-in-out_infinite]" />
+        </div>
       </div>
       <style>{`@keyframes loading-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(340%); } }`}</style>
     </div>
@@ -85,19 +77,9 @@ function CatalogError({ reset }: ErrorComponentProps) {
   );
 }
 
-function Index() {
-  const {
-    categories,
-    stores: allStores,
-    products: allProducts,
-    providers: allProviders,
-    serviceCategories,
-    providerServices,
-    banners,
-  } = Route.useLoaderData();
-  const adBanners = useMemo(() => visibleBanners(banners, Date.now()), [banners]);
+function HomePage() {
+  const { catalog } = Route.useLoaderData();
   const [q, setQ] = useState("");
-  const { seed } = useDiscovery();
   const navigate = useNavigate();
   const secretTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -120,60 +102,6 @@ function Index() {
   }, [cancelSecretPress, navigate]);
 
   useEffect(() => cancelSecretPress, [cancelSecretPress]);
-
-  const stores = allStores.filter((s) => !s.blocked);
-  const { featured, common } = useMemo(() => partitionPublicProducts(allProducts, allStores, seed), [allProducts, allStores, seed]);
-  const products = [...featured, ...common];
-  const providers = useMemo(
-    () => orderBySeed(allProviders.filter((p) => !p.blocked), seed, (provider) => `provider:${provider.id}`),
-    [allProviders, seed],
-  );
-  const providerById = Object.fromEntries(providers.map((provider) => [provider.id, provider]));
-  const serviceSections = useMemo(() => {
-    const grouped = groupProviderServices(providerServices, serviceCategories, providers);
-    return orderBySeed(grouped, seed, (section) => `service-topic:${section.category.id}`).map((section) => ({
-      ...section,
-      services: orderBySeed(section.services, seed, (service) => `service:${service.id}`),
-    }));
-  }, [providerServices, serviceCategories, providers, seed]);
-  const storeById = useMemo(
-    () => Object.fromEntries(stores.map((s) => [s.id, s])),
-    [stores],
-  );
-
-  // Agrupar produtos por categoria (dinâmico, ignora vazias)
-  const sections = useMemo(() => {
-    const byCat = new Map<string, typeof products>();
-    for (const p of common) {
-      const list = byCat.get(p.categoryId) ?? [];
-      list.push(p);
-      byCat.set(p.categoryId, list);
-    }
-    const grouped = categories
-      .map((cat) => {
-        const list = byCat.get(cat.id) ?? [];
-        return { category: cat, products: list };
-      })
-      .filter((s) => s.products.length > 0);
-    return orderBySeed(grouped, seed, (section) => `product-topic:${section.category.id}`);
-  }, [common, categories, seed]);
-
-  // Agrupar prestadores por categoria de serviço (dinâmico, ignora vazias)
-  const providerSections = useMemo(() => {
-    const byCat = new Map<string, typeof providers>();
-    for (const p of providers) {
-      for (const cid of p.categoryIds ?? []) {
-        const list = byCat.get(cid) ?? [];
-        list.push(p);
-        byCat.set(cid, list);
-      }
-    }
-    const grouped = serviceCategories
-      .map((cat) => ({ category: cat, providers: (byCat.get(cat.id) ?? []).slice(0, 20) }))
-      .filter((s) => s.providers.length > 0);
-    return orderBySeed(grouped, seed, (section) => `provider-topic:${section.category.id}`);
-  }, [providers, serviceCategories, seed]);
-
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -255,6 +183,85 @@ function Index() {
         </div>
       </section>
 
+      <Suspense fallback={<CatalogFallback />}>
+        <Await promise={catalog}>
+          {(data) => <CatalogContent data={data} />}
+        </Await>
+      </Suspense>
+
+      <Footer />
+    </div>
+  );
+}
+
+function CatalogContent({ data }: { data: CatalogData }) {
+  const {
+    categories,
+    stores: allStores,
+    products: allProducts,
+    providers: allProviders,
+    serviceCategories,
+    providerServices,
+    banners,
+  } = data;
+  const adBanners = useMemo(() => visibleBanners(banners, Date.now()), [banners]);
+  const { seed } = useDiscovery();
+
+  const stores = allStores.filter((s) => !s.blocked);
+  const { featured, common } = useMemo(() => partitionPublicProducts(allProducts, allStores, seed), [allProducts, allStores, seed]);
+  const products = [...featured, ...common];
+  const providers = useMemo(
+    () => orderBySeed(allProviders.filter((p) => !p.blocked), seed, (provider) => `provider:${provider.id}`),
+    [allProviders, seed],
+  );
+  const providerById = Object.fromEntries(providers.map((provider) => [provider.id, provider]));
+  const serviceSections = useMemo(() => {
+    const grouped = groupProviderServices(providerServices, serviceCategories, providers);
+    return orderBySeed(grouped, seed, (section) => `service-topic:${section.category.id}`).map((section) => ({
+      ...section,
+      services: orderBySeed(section.services, seed, (service) => `service:${service.id}`),
+    }));
+  }, [providerServices, serviceCategories, providers, seed]);
+  const storeById = useMemo(
+    () => Object.fromEntries(stores.map((s) => [s.id, s])),
+    [stores],
+  );
+
+  // Agrupar produtos por categoria (dinâmico, ignora vazias)
+  const sections = useMemo(() => {
+    const byCat = new Map<string, typeof products>();
+    for (const p of common) {
+      const list = byCat.get(p.categoryId) ?? [];
+      list.push(p);
+      byCat.set(p.categoryId, list);
+    }
+    const grouped = categories
+      .map((cat) => {
+        const list = byCat.get(cat.id) ?? [];
+        return { category: cat, products: list };
+      })
+      .filter((s) => s.products.length > 0);
+    return orderBySeed(grouped, seed, (section) => `product-topic:${section.category.id}`);
+  }, [common, categories, seed]);
+
+  // Agrupar prestadores por categoria de serviço (dinâmico, ignora vazias)
+  const providerSections = useMemo(() => {
+    const byCat = new Map<string, typeof providers>();
+    for (const p of providers) {
+      for (const cid of p.categoryIds ?? []) {
+        const list = byCat.get(cid) ?? [];
+        list.push(p);
+        byCat.set(cid, list);
+      }
+    }
+    const grouped = serviceCategories
+      .map((cat) => ({ category: cat, providers: (byCat.get(cat.id) ?? []).slice(0, 20) }))
+      .filter((s) => s.providers.length > 0);
+    return orderBySeed(grouped, seed, (section) => `provider-topic:${section.category.id}`);
+  }, [providers, serviceCategories, seed]);
+
+  return (
+    <>
       <AdBannerCarousel banners={adBanners} />
 
       {featured.length > 0 && <section className="container mx-auto px-4 py-6" aria-label="Produtos em destaque">
@@ -354,9 +361,6 @@ function Index() {
           });
         })()
       )}
-
-
-      <Footer />
-    </div>
+    </>
   );
 }

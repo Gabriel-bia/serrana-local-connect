@@ -1,5 +1,14 @@
 # Roadmap
 
+- [x] Otimizar o LCP da página inicial com catálogo em streaming; banner confirmado como elemento LCP e teste móvel reduzido de cerca de 656 ms para 584 ms, sem publicar.
+- [ ] Etapa 1 — Compactar a página inicial para celular com busca fixa, categorias, menu inferior e ordenação preservada.
+- [ ] Etapa 2 — Organizar lojas por categorias internas, ampliar a busca e corrigir links diretos de serviços.
+- [ ] Etapa 3 — Completar banners administráveis, rolagem contínua configurável e destaques automáticos.
+- [ ] Etapa 4 — Combinar busca e filtros em todas as listas do painel.
+- [ ] Etapa 5 — Criar sacola por loja e salvos somente na sessão, com envio individual por WhatsApp.
+- [ ] Etapa 6 — Gerar e visualizar imagem PNG do pedido para compartilhar, copiar ou salvar antes da conversa.
+- [ ] Revisar as seis etapas no computador e celular simulado, listar pendências e não publicar.
+
 - [x] Alternar aleatoriamente prestadores, serviços e tópicos a cada visita, mantendo a ordem durante a navegação e os destaques em seção fixa; validado no computador e celular simulado.
 
 - [x] Preparar fotos compatíveis junto ao link, inclusive recém-selecionadas; três panos de microfibra, foto WebP, primeiro toque e seleção de dois produtos validados no computador e celular simulado. Conferidos os caminhos de destaques, busca, categorias, página do produto e seleção na loja; todos usam o mesmo compartilhamento. Recebimento dentro do WhatsApp em Android físico não verificado.
