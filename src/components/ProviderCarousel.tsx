@@ -6,9 +6,11 @@ import { ProviderCard } from "@/components/ProviderCard";
 export function ProviderCarousel({
   providers,
   categoryName,
+  compact = false,
 }: {
   providers: Provider[];
   categoryName?: string;
+  compact?: boolean;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -111,9 +113,9 @@ export function ProviderCarousel({
         {providers.map((p) => (
           <div
             key={p.id}
-            className="snap-start shrink-0 w-[46%] sm:w-[31%] md:w-[23%] lg:w-[19%] xl:w-[16%]"
+            className={compact ? "snap-start shrink-0 w-[122px] sm:w-[31%] md:w-[23%] lg:w-[19%] xl:w-[16%]" : "snap-start shrink-0 w-[46%] sm:w-[31%] md:w-[23%] lg:w-[19%] xl:w-[16%]"}
           >
-            <ProviderCard provider={p} categoryName={categoryName} />
+            <ProviderCard provider={p} categoryName={categoryName} compact={compact} />
           </div>
         ))}
       </div>

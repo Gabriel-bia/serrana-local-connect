@@ -7,9 +7,11 @@ import { cardImageUrl } from "@/lib/card-image";
 export function ProviderCard({
   provider,
   categoryName,
+  compact = false,
 }: {
   provider: Provider;
   categoryName?: string;
+  compact?: boolean;
 }) {
   const cover = provider.cover || provider.photo;
   return (
@@ -36,16 +38,16 @@ export function ProviderCard({
           />
         )}
       </div>
-      <div className="p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-tight">{provider.name}</h3>
-        {categoryName && (
+      <div className={compact ? "p-2" : "p-3"}>
+        <h3 className={`line-clamp-2 font-semibold leading-tight ${compact ? "min-h-8 text-xs" : "text-sm"}`}>{provider.name}</h3>
+        {categoryName && !compact && (
           <span className="mt-2 inline-block rounded-full border border-primary/30 px-2 py-0.5 text-[10px] font-semibold text-primary">
             {categoryName}
           </span>
         )}
         <div className="mt-1 flex items-center justify-between gap-2">
           {provider.city && (
-            <p className="text-[11px] text-muted-foreground">{provider.city}</p>
+            <p className={`${compact ? "text-[10px]" : "text-[11px]"} truncate text-muted-foreground`}>{provider.city}</p>
           )}
           <span
             data-product-action

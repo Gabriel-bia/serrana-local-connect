@@ -11,9 +11,11 @@ import { cardImageUrl } from "@/lib/card-image";
 export function ServiceOfferCard({
   service,
   provider,
+  compact = false,
 }: {
   service: ProviderService;
   provider?: Provider;
+  compact?: boolean;
 }) {
   const waLink = provider?.whatsapp;
   return (
@@ -41,12 +43,12 @@ export function ServiceOfferCard({
           </span>
         )}
       </div>
-      <div className="p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-tight text-foreground">
+      <div className={compact ? "p-2" : "p-3"}>
+        <h3 className={`line-clamp-2 font-semibold leading-tight text-foreground ${compact ? "min-h-8 text-xs" : "text-sm"}`}>
           {service.name}
         </h3>
         {service.price != null && service.price > 0 ? (
-          <p className="mt-2 text-lg font-extrabold text-primary">{formatPrice(service.price)}</p>
+          <p className={`mt-2 ${compact ? "text-sm" : "text-lg"} font-extrabold text-primary`}>{formatPrice(service.price)}</p>
         ) : (
           <p className="mt-2 text-sm font-semibold text-muted-foreground">A combinar</p>
         )}
@@ -55,7 +57,7 @@ export function ServiceOfferCard({
             <Clock className="h-3 w-3" /> {service.duration}
           </p>
         )}
-        {service.description && (
+        {service.description && !compact && (
           <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{service.description}</p>
         )}
         <div className="mt-3 flex items-center gap-2">
@@ -86,10 +88,10 @@ export function ServiceOfferCard({
                   "noopener,noreferrer",
                 );
               }}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--color-whatsapp)] px-3 py-2 text-xs font-semibold text-[var(--color-whatsapp-foreground)] shadow-sm transition hover:opacity-90"
+              className={compact ? "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-whatsapp)] text-[var(--color-whatsapp-foreground)] shadow-sm transition hover:opacity-90" : "inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--color-whatsapp)] px-3 py-2 text-xs font-semibold text-[var(--color-whatsapp-foreground)] shadow-sm transition hover:opacity-90"}
               aria-label="Conversar no WhatsApp"
             >
-              <MessageCircle className="h-4 w-4" /> WhatsApp
+              <MessageCircle className="h-4 w-4" /> {!compact && "WhatsApp"}
             </span>
           )}
         </div>

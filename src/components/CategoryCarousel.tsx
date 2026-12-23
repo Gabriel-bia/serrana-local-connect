@@ -8,10 +8,12 @@ export function CategoryCarousel({
   products,
   storeById,
   selection,
+  compact = false,
 }: {
   products: Product[];
   storeById: Record<string, Store>;
   selection?: { active: boolean; ids: Set<string>; toggle: (id: string) => void };
+  compact?: boolean;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -118,9 +120,9 @@ export function CategoryCarousel({
         {products.map((p) => (
           <div
             key={p.id}
-            className="snap-start shrink-0 w-[46%] sm:w-[31%] md:w-[23%] lg:w-[19%] xl:w-[16%]"
+            className={compact ? "snap-start shrink-0 w-[122px] sm:w-[31%] md:w-[23%] lg:w-[19%] xl:w-[16%]" : "snap-start shrink-0 w-[46%] sm:w-[31%] md:w-[23%] lg:w-[19%] xl:w-[16%]"}
           >
-            <ProductCard product={p} store={storeById[p.storeId]} selection={selection ? { active: selection.active, selected: selection.ids.has(p.id), toggle: () => selection.toggle(p.id) } : undefined} />
+            <ProductCard product={p} store={storeById[p.storeId]} compact={compact} selection={selection ? { active: selection.active, selected: selection.ids.has(p.id), toggle: () => selection.toggle(p.id) } : undefined} />
           </div>
         ))}
       </div>

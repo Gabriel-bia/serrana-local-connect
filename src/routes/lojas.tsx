@@ -5,6 +5,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StoreCard } from "@/components/StoreCard";
 import { useData } from "@/lib/store";
+import { useDiscovery } from "@/components/DiscoveryProvider";
+import { orderBySeed } from "@/lib/discovery";
 
 export const Route = createFileRoute("/lojas")({
   head: () => ({
@@ -29,10 +31,11 @@ export const Route = createFileRoute("/lojas")({
 function LojasPage() {
   const { stores: allStores } = useData();
   const [q, setQ] = useState("");
+  const { seed } = useDiscovery();
 
   const stores = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return allStores
+    return orderBySeed(allStores, seed, (store) => `store:${store.id}`)
       .filter((s) => !s.blocked)
       .filter(
         (s) =>
@@ -40,7 +43,7 @@ function LojasPage() {
           s.name.toLowerCase().includes(term) ||
           (s.description ?? "").toLowerCase().includes(term),
       );
-  }, [allStores, q]);
+  }, [allStores, q, seed]);
 
   return (
     <div className="min-h-screen flex flex-col">

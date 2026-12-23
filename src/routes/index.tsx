@@ -1,6 +1,5 @@
 import { Await, createFileRoute, Link, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
-import { Search, ShoppingBag, Store as StoreIcon, Wrench, MapPin } from "lucide-react";
-import { Suspense, useState, useMemo, useRef, useEffect, useCallback } from "react";
+import { Suspense, useMemo, useRef, useEffect, useCallback } from "react";
 import * as Icons from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -35,13 +34,6 @@ export const Route = createFileRoute("/")({
   errorComponent: CatalogError,
   component: HomePage,
 });
-
-const shortcuts = [
-  { icon: ShoppingBag, label: "Produtos", href: "/produtos" },
-  { icon: StoreIcon, label: "Lojas", href: "/lojas" },
-  { icon: Wrench, label: "Serviços", href: "/prestadores" },
-  { icon: MapPin, label: "Perto de Você", href: "/categorias" },
-] as const;
 
 function CatalogFallback() {
   return (
@@ -79,7 +71,6 @@ function CatalogError({ reset }: ErrorComponentProps) {
 
 function HomePage() {
   const { catalog } = Route.useLoaderData();
-  const [q, setQ] = useState("");
   const navigate = useNavigate();
   const secretTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -143,44 +134,6 @@ function HomePage() {
           />
         </div>
 
-
-        <div className="container mx-auto px-4 -mt-4 md:-mt-8 relative z-10">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              window.location.href = `/produtos?q=${encodeURIComponent(q)}`;
-            }}
-            className="flex w-full items-center gap-2 rounded-full bg-white p-1.5 shadow-[var(--shadow-glow)] ring-1 ring-primary/10 md:max-w-2xl md:mx-auto"
-          >
-            <Search className="ml-3 h-5 w-5 shrink-0 text-muted-foreground" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="O que você procura hoje?"
-              className="min-w-0 flex-1 bg-transparent px-2 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none"
-            />
-            <button className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:px-5">
-              <Search className="h-4 w-4 sm:hidden" />
-              <span className="hidden sm:inline">Buscar</span>
-              <span className="sm:hidden">Buscar</span>
-            </button>
-          </form>
-        </div>
-
-        <div className="container mx-auto px-4 pt-6 pb-8 md:pb-12">
-          <div className="grid grid-cols-4 gap-2 sm:gap-4">
-            {shortcuts.map((s) => (
-              <Link key={s.label} to={s.href} className="flex flex-col items-center gap-2 text-center">
-                <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-white text-primary shadow-[var(--shadow-card)] ring-1 ring-primary/20 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow)] sm:h-16 sm:w-16">
-                  <s.icon className="h-6 w-6 sm:h-7 sm:w-7" />
-                </span>
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-foreground sm:text-xs">
-                  {s.label}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
       </section>
 
       <Suspense fallback={<CatalogFallback />}>

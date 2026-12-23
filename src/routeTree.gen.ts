@@ -17,6 +17,8 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as LojasRouteImport } from './routes/lojas'
 import { Route as PrestadoresRouteImport } from './routes/prestadores'
 import { Route as ProdutosRouteImport } from './routes/produtos'
+import { Route as SacolaRouteImport } from './routes/sacola'
+import { Route as SalvosRouteImport } from './routes/salvos'
 import { Route as AdminRelatoriosRouteImport } from './routes/admin.relatorios'
 import { Route as AdminWhatsappRouteImport } from './routes/admin.whatsapp'
 import { Route as CategoriaSlugRouteImport } from './routes/categoria.$slug'
@@ -65,6 +67,16 @@ const ProdutosRoute = ProdutosRouteImport.update({
   path: '/produtos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SacolaRoute = SacolaRouteImport.update({
+  id: '/sacola',
+  path: '/sacola',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SalvosRoute = SalvosRouteImport.update({
+  id: '/salvos',
+  path: '/salvos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRelatoriosRoute = AdminRelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
@@ -110,6 +122,8 @@ export interface FileRoutesByFullPath {
   '/lojas': typeof LojasRoute
   '/prestadores': typeof PrestadoresRoute
   '/produtos': typeof ProdutosRoute
+  '/sacola': typeof SacolaRoute
+  '/salvos': typeof SalvosRoute
   '/admin/relatorios': typeof AdminRelatoriosRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -127,6 +141,8 @@ export interface FileRoutesByTo {
   '/lojas': typeof LojasRoute
   '/prestadores': typeof PrestadoresRoute
   '/produtos': typeof ProdutosRoute
+  '/sacola': typeof SacolaRoute
+  '/salvos': typeof SalvosRoute
   '/admin/relatorios': typeof AdminRelatoriosRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -145,6 +161,8 @@ export interface FileRoutesById {
   '/lojas': typeof LojasRoute
   '/prestadores': typeof PrestadoresRoute
   '/produtos': typeof ProdutosRoute
+  '/sacola': typeof SacolaRoute
+  '/salvos': typeof SalvosRoute
   '/admin/relatorios': typeof AdminRelatoriosRoute
   '/admin/whatsapp': typeof AdminWhatsappRoute
   '/categoria/$slug': typeof CategoriaSlugRoute
@@ -164,6 +182,8 @@ export interface FileRouteTypes {
     | '/lojas'
     | '/prestadores'
     | '/produtos'
+    | '/sacola'
+    | '/salvos'
     | '/admin/relatorios'
     | '/admin/whatsapp'
     | '/categoria/$slug'
@@ -181,6 +201,8 @@ export interface FileRouteTypes {
     | '/lojas'
     | '/prestadores'
     | '/produtos'
+    | '/sacola'
+    | '/salvos'
     | '/admin/relatorios'
     | '/admin/whatsapp'
     | '/categoria/$slug'
@@ -198,6 +220,8 @@ export interface FileRouteTypes {
     | '/lojas'
     | '/prestadores'
     | '/produtos'
+    | '/sacola'
+    | '/salvos'
     | '/admin/relatorios'
     | '/admin/whatsapp'
     | '/categoria/$slug'
@@ -216,6 +240,8 @@ export interface RootRouteChildren {
   LojasRoute: typeof LojasRoute
   PrestadoresRoute: typeof PrestadoresRoute
   ProdutosRoute: typeof ProdutosRoute
+  SacolaRoute: typeof SacolaRoute
+  SalvosRoute: typeof SalvosRoute
   CategoriaSlugRoute: typeof CategoriaSlugRoute
   LojaIdRoute: typeof LojaIdRoute
   PrestadorIdRoute: typeof PrestadorIdRoute
@@ -279,6 +305,20 @@ declare module '@tanstack/react-router' {
       path: '/produtos'
       fullPath: '/produtos'
       preLoaderRoute: typeof ProdutosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sacola': {
+      id: '/sacola'
+      path: '/sacola'
+      fullPath: '/sacola'
+      preLoaderRoute: typeof SacolaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/salvos': {
+      id: '/salvos'
+      path: '/salvos'
+      fullPath: '/salvos'
+      preLoaderRoute: typeof SalvosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/relatorios': {
@@ -354,6 +394,8 @@ const rootRouteChildren: RootRouteChildren = {
   LojasRoute: LojasRoute,
   PrestadoresRoute: PrestadoresRoute,
   ProdutosRoute: ProdutosRoute,
+  SacolaRoute: SacolaRoute,
+  SalvosRoute: SalvosRoute,
   CategoriaSlugRoute: CategoriaSlugRoute,
   LojaIdRoute: LojaIdRoute,
   PrestadorIdRoute: PrestadorIdRoute,

@@ -13,7 +13,7 @@ import { cardImageUrl } from "@/lib/card-image";
 
 export type ProductSelection = { active: boolean; selected: boolean; toggle: () => void };
 
-export function ProductCard({ product, store, selection }: { product: Product; store?: Store; selection?: ProductSelection }) {
+export function ProductCard({ product, store, selection, compact = false }: { product: Product; store?: Store; selection?: ProductSelection; compact?: boolean }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const start = useRef({ x: 0, y: 0 });
   const held = useRef(false);
@@ -78,11 +78,11 @@ export function ProductCard({ product, store, selection }: { product: Product; s
           </span>
         )}
       </div>
-      <div className="p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-tight text-foreground">{product.name}</h3>
+      <div className={compact ? "p-2" : "p-3"}>
+        <h3 className={`line-clamp-2 font-semibold leading-tight text-foreground ${compact ? "min-h-8 text-xs" : "text-sm"}`}>{product.name}</h3>
         <div className="mt-2 flex items-baseline gap-2">
           {product.price > 0 ? (
-            <p className="text-lg font-extrabold text-primary">{formatPrice(product.price)}</p>
+            <p className={`${compact ? "text-sm" : "text-lg"} font-extrabold text-primary`}>{formatPrice(product.price)}</p>
           ) : (
             <p className="text-sm font-semibold text-muted-foreground">A combinar</p>
           )}
@@ -91,7 +91,7 @@ export function ProductCard({ product, store, selection }: { product: Product; s
           )}
         </div>
         <div className="mt-2 flex items-center justify-between gap-2">
-          {store && <p className="truncate text-xs text-muted-foreground">{store.name}</p>}
+          {store && <p className={`min-w-0 truncate text-muted-foreground ${compact ? "text-[10px]" : "text-xs"}`}>{store.name}</p>}
           {!selection?.active && (
             <span className="ml-auto flex items-center gap-1.5">
               <span data-product-action onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
