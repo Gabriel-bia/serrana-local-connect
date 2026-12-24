@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Otimizar o LCP da página inicial com catálogo em streaming; banner confirmado como elemento LCP e teste móvel reduzido de cerca de 656 ms para 584 ms, sem publicar.
-- [ ] Etapa 1 — Compactar a página inicial para celular com busca fixa, categorias, menu inferior e ordenação preservada.
+- [x] Etapa 1 — Página inicial compacta com busca laranja fixa, categorias preenchidas, cartões de 122 px, menu inferior e ordenação preservada; validada no computador e celular simulado.
 - [ ] Etapa 2 — Organizar lojas por categorias internas, ampliar a busca e corrigir links diretos de serviços.
 - [ ] Etapa 3 — Completar banners administráveis, rolagem contínua configurável e destaques automáticos.
 - [ ] Etapa 4 — Combinar busca e filtros em todas as listas do painel.

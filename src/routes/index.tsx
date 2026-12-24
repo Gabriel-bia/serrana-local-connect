@@ -13,6 +13,7 @@ import { useDiscovery } from "@/components/DiscoveryProvider";
 import { orderBySeed, partitionPublicProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
 import { visibleBanners } from "@/lib/banners";
+import { HomeCategoryMenu } from "@/components/HomeCategoryMenu";
 
 
 export const Route = createFileRoute("/")({
@@ -215,14 +216,19 @@ function CatalogContent({ data }: { data: CatalogData }) {
 
   return (
     <>
+      <HomeCategoryMenu
+        productCategories={sections.map((section) => section.category)}
+        providerCategories={providerSections.map((section) => section.category)}
+        seed={seed}
+      />
       <AdBannerCarousel banners={adBanners} />
 
-      {featured.length > 0 && <section className="container mx-auto px-4 py-6" aria-label="Produtos em destaque">
+      {featured.length > 0 && <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Produtos em destaque">
         <div className="mb-4 flex items-center gap-2">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icons.Star className="h-4 w-4" /></span>
-          <h2 className="text-lg font-bold sm:text-xl md:text-2xl">Produtos em destaque</h2>
+          <h2 className="text-base font-bold sm:text-xl md:text-2xl">Em destaque</h2>
         </div>
-        <CategoryCarousel products={featured} storeById={storeById} />
+        <CategoryCarousel products={featured} storeById={storeById} compact />
       </section>}
       {/* Produtos comuns intercalados com prestadores */}
       {sections.length === 0 && providerSections.length === 0 && serviceSections.length === 0 && featured.length === 0 ? (
@@ -250,12 +256,12 @@ function CatalogContent({ data }: { data: CatalogData }) {
               const { category, services } = item.data;
               const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Wrench;
               return (
-                <section key={`services-${category.id}`} className="container mx-auto px-4 py-6" aria-label={`Serviços — ${category.name}`}>
+                <section key={`services-${category.id}`} className="container mx-auto px-4 py-4 md:py-6" aria-label={`Serviços — ${category.name}`}>
                   <div className="mb-4 flex items-center gap-2">
                     <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icon className="h-4 w-4" /></span>
                     <h2 className="min-w-0 text-lg font-bold sm:text-xl md:text-2xl">Serviços — {category.name}</h2>
                   </div>
-                  <ServiceCarousel services={services} providerById={providerById} />
+                  <ServiceCarousel services={services} providerById={providerById} compact />
                 </section>
               );
             }
@@ -264,7 +270,7 @@ function CatalogContent({ data }: { data: CatalogData }) {
               const Icon =
                 (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Tag;
               return (
-                <section key={`p-${category.id}`} className="container mx-auto px-4 py-6">
+                <section key={`p-${category.id}`} className="container mx-auto px-4 py-4 md:py-6">
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -282,7 +288,7 @@ function CatalogContent({ data }: { data: CatalogData }) {
                       Ver todos
                     </Link>
                   </div>
-                  <CategoryCarousel products={products} storeById={storeById} />
+                  <CategoryCarousel products={products} storeById={storeById} compact />
                 </section>
               );
             }
@@ -290,7 +296,7 @@ function CatalogContent({ data }: { data: CatalogData }) {
             const Icon =
               (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Wrench;
             return (
-              <section key={`sp-${category.id}`} className="container mx-auto px-4 py-6">
+              <section key={`sp-${category.id}`} className="container mx-auto px-4 py-4 md:py-6">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -308,7 +314,7 @@ function CatalogContent({ data }: { data: CatalogData }) {
                     Ver todos
                   </Link>
                 </div>
-                <ProviderCarousel providers={catProviders} categoryName={category.name} />
+                <ProviderCarousel providers={catProviders} categoryName={category.name} compact />
               </section>
             );
           });
