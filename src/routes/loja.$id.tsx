@@ -8,7 +8,6 @@ import { useDiscovery } from "@/components/DiscoveryProvider";
 import { orderProducts, profileShareImage, publicProfileUrl, selectedProductsMessage, storeShareMessage, toggleProduct } from "@/lib/discovery";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { ProductCard } from "@/components/ProductCard";
 import { CategoryCarousel } from "@/components/CategoryCarousel";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { useData, useDataReady } from "@/lib/store";
@@ -33,13 +32,15 @@ function LojaPage() {
   const { seed } = useDiscovery();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [selecting, setSelecting] = useState(false);
-  useEffect(() => { setSelected(new Set()); setSelecting(false); }, [id]);
+  const [categoryFilter, setCategoryFilter] = useState("");
+  useEffect(() => { setSelected(new Set()); setSelecting(false); setCategoryFilter(""); }, [id]);
   const { stores, products, storeCategories } = useData();
   if (!ready) return <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-muted-foreground">Carregando loja…<BackButton fallback="/lojas" /></div>;
   const store = stores.find((s) => s.id === id);
   if (!store || store.blocked) throw notFound();
 
   const list = orderProducts(products.filter((p) => p.active !== false && p.storeId === store.id), seed);
+  const visibleList = categoryFilter ? list.filter((product) => product.storeCategoryId === categoryFilter) : list;
   const selectedProducts = list.filter((p) => selected.has(p.id));
   const selection = { active: selecting, ids: selected, toggle: (productId: string) => {
     setSelecting(true);
@@ -51,10 +52,11 @@ function LojaPage() {
     .sort((a, b) => a.position - b.position);
 
   const storeById = { [store.id]: store };
+  const availableCats = cats.filter((category) => list.some((product) => product.storeCategoryId === category.id));
   const sections = cats
-    .map((c) => ({ cat: c, items: list.filter((p) => p.storeCategoryId === c.id) }))
+    .map((c) => ({ cat: c, items: visibleList.filter((p) => p.storeCategoryId === c.id) }))
     .filter((s) => s.items.length > 0);
-  const uncategorized = list.filter(
+  const uncategorized = visibleList.filter(
     (p) => !p.storeCategoryId || !cats.some((c) => c.id === p.storeCategoryId),
   );
 
@@ -103,13 +105,19 @@ function LojaPage() {
           </div>
 
           <div className="mt-10 pb-10 space-y-10">
-            {list.length > 0 && <div className="sticky top-16 z-30 -mx-1 flex flex-wrap items-center gap-2 border-b border-border bg-background/95 px-1 py-3 backdrop-blur">
-              {selecting ? <>
-                <span role="status" className="mr-auto text-sm font-semibold">{selectedProducts.length} selecionado{selectedProducts.length === 1 ? "" : "s"}</span>
-                <Button variant="ghost" onClick={() => { setSelecting(false); setSelected(new Set()); }}>Cancelar</Button>
-                <Button variant="outline" onClick={() => setSelected(new Set(list.map((p) => p.id)))}>Selecionar todos</Button>
-                {selectedProducts.length > 0 && <ShareButton title={store.name} text={selectedProductsMessage(store, selectedProducts)} url={publicProfileUrl("loja", store.id)} imageUrls={selectedProducts.map((product) => product.image)} />}
-              </> : <Button variant="outline" onClick={() => setSelecting(true)}>Selecionar produtos</Button>}
+            {list.length > 0 && <div className="sticky top-[104px] md:top-16 z-30 -mx-1 space-y-2 border-b border-border bg-background/95 px-1 py-3 backdrop-blur">
+              {availableCats.length > 0 && <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Filtrar produtos por categoria">
+                <Button size="sm" variant={categoryFilter ? "outline" : "default"} className="shrink-0" aria-pressed={!categoryFilter} onClick={() => setCategoryFilter("")}>Todas</Button>
+                {availableCats.map((category) => <Button key={category.id} size="sm" variant={categoryFilter === category.id ? "default" : "outline"} className="shrink-0" aria-pressed={categoryFilter === category.id} onClick={() => setCategoryFilter(category.id)}>{category.name}</Button>)}
+              </div>}
+              <div className="flex flex-wrap items-center gap-2">
+                {selecting ? <>
+                  <span role="status" className="mr-auto text-sm font-semibold">{selectedProducts.length} selecionado{selectedProducts.length === 1 ? "" : "s"}</span>
+                  <Button variant="ghost" onClick={() => { setSelecting(false); setSelected(new Set()); }}>Cancelar</Button>
+                  <Button variant="outline" onClick={() => setSelected(new Set(list.map((p) => p.id)))}>Selecionar todos</Button>
+                  {selectedProducts.length > 0 && <ShareButton title={store.name} text={selectedProductsMessage(store, selectedProducts)} url={publicProfileUrl("loja", store.id)} imageUrls={selectedProducts.map((product) => product.image)} />}
+                </> : <Button variant="outline" onClick={() => setSelecting(true)}>Selecionar produtos</Button>}
+              </div>
             </div>}
             {list.length === 0 && (
               <div className="rounded-xl border border-dashed p-12 text-center text-muted-foreground">
@@ -123,7 +131,7 @@ function LojaPage() {
                   <h2 className="text-xl md:text-2xl font-bold">{cat.name}</h2>
                   <span className="text-xs text-muted-foreground">{items.length} {items.length === 1 ? "item" : "itens"}</span>
                 </div>
-                <CategoryCarousel products={items} storeById={storeById} selection={selection} />
+                <CategoryCarousel products={items} storeById={storeById} selection={selection} compact />
               </section>
             ))}
 
@@ -135,13 +143,7 @@ function LojaPage() {
                   </h2>
                   <span className="text-xs text-muted-foreground">{uncategorized.length} {uncategorized.length === 1 ? "item" : "itens"}</span>
                 </div>
-                {sections.length > 0 ? (
-                  <CategoryCarousel products={uncategorized} storeById={storeById} selection={selection} />
-                ) : (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                    {uncategorized.map((p) => <ProductCard key={p.id} product={p} store={store} selection={{ active: selecting, selected: selected.has(p.id), toggle: () => selection.toggle(p.id) }} />)}
-                  </div>
-                )}
+                <CategoryCarousel products={uncategorized} storeById={storeById} selection={selection} compact />
               </section>
             )}
           </div>

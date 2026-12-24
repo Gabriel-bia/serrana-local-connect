@@ -7,13 +7,13 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const { pathname } = useLocation();
-  const showBack = ["/produtos", "/lojas", "/prestadores", "/categorias", "/auth", "/salvos", "/sacola"].includes(pathname);
+  const showBack = ["/produtos", "/lojas", "/prestadores", "/categorias", "/busca", "/auth", "/salvos", "/sacola"].includes(pathname);
 
   const searchForm = (mobile: boolean) => (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        window.location.href = `/categorias?${new URLSearchParams({ q }).toString()}`;
+        window.location.href = `/busca?${new URLSearchParams({ q }).toString()}`;
       }}
       className={mobile ? "px-4 pb-3 md:hidden" : "hidden md:flex flex-1 max-w-xl mx-4"}
       role="search"

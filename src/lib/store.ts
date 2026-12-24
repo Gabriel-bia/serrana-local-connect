@@ -348,6 +348,7 @@ async function loadAll(): Promise<void> {
     "stores",
     "providers",
     "products",
+    "providerServices",
   ];
   const rest = (Object.keys(map) as (keyof DataShape)[]).filter((k) => !priority.includes(k));
 

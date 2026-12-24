@@ -3,7 +3,7 @@ import { Heart, Home, Search, ShoppingBag, Wrench } from "lucide-react";
 
 const items = [
   { to: "/", label: "Início", icon: Home },
-  { to: "/produtos", label: "Buscar", icon: Search },
+  { to: "/busca", label: "Buscar", icon: Search },
   { to: "/prestadores", label: "Serviços", icon: Wrench },
   { to: "/salvos", label: "Salvos", icon: Heart },
   { to: "/sacola", label: "Sacola", icon: ShoppingBag },
