@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { matchesAdminSearch, isProductActive } from "./admin-search";
+import { matchesAdminSearch, matchesAdminFacets, isProductActive } from "./admin-search";
 const filters = { query: "", category: "", status: "" };
 describe("administrative search", () => {
   it("matches product names and codes without accents", () => {
@@ -30,5 +30,25 @@ describe("administrative search", () => {
     assert.equal(isProductActive({ active: false }), false);
     assert.equal(isProductActive({ active: true }), true);
     assert.equal(isProductActive({}), true);
+  });
+});
+describe("filtros das listas do painel", () => {
+  const product = { store: "loja-1", storeCategory: "limpeza", featured: true };
+  it("sem filtros escolhidos mantém todos os registros", () => {
+    assert.equal(matchesAdminFacets(filters, product), true);
+  });
+  it("filtra por loja, categoria dentro da loja e destaque ao mesmo tempo", () => {
+    assert.equal(matchesAdminFacets({ ...filters, store: "loja-1", storeCategory: "limpeza", featured: "yes" }, product), true);
+    assert.equal(matchesAdminFacets({ ...filters, store: "loja-2" }, product), false);
+    assert.equal(matchesAdminFacets({ ...filters, store: "loja-1", storeCategory: "outra" }, product), false);
+    assert.equal(matchesAdminFacets({ ...filters, featured: "no" }, product), false);
+    assert.equal(matchesAdminFacets({ ...filters, featured: "no" }, { store: "loja-1" }), true);
+  });
+  it("filtra serviços por prestador e combina com a busca por nome", () => {
+    const f = { ...filters, query: "farol", provider: "p1" };
+    const keep = (name: string, provider: string) => matchesAdminSearch([name], f) && matchesAdminFacets(f, { provider });
+    assert.equal(keep("Revitalização de farol", "p1"), true);
+    assert.equal(keep("Revitalização de farol", "p2"), false);
+    assert.equal(keep("Polimento", "p1"), false);
   });
 });

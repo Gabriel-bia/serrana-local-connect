@@ -1,6 +1,7 @@
 import { AdminSearchBar } from "@/components/AdminSearchBar";
 import { Button } from "@/components/ui/button";
-import { matchesAdminSearch, type AdminFilters } from "@/lib/admin-search";
+import { FEATURED_OPTIONS, matchesAdminFacets, matchesAdminSearch, type AdminFilters } from "@/lib/admin-search";
+import { carouselTiming } from "@/lib/banners";
 import { pageHead } from "@/lib/page-head";
 import { cardImageUrl } from "@/lib/card-image";
 import { createFileRoute, Outlet, useMatches, useNavigate, useRouter } from "@tanstack/react-router";
@@ -332,7 +333,8 @@ function ProductsAdmin() {
   const [saveNotice, setSaveNotice] = useState("");
   const { products, stores, categories, storeCategories } = useData();
   const [filters, setFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
-  const filtered = products.filter((p) => matchesAdminSearch([p.id, p.name, categories.find((c) => c.id === p.categoryId)?.name, storeCategories.find((c) => c.id === p.storeCategoryId)?.name], filters, [p.categoryId], p.active !== false));
+  const filtered = products.filter((p) => matchesAdminSearch([p.id, p.name, categories.find((c) => c.id === p.categoryId)?.name, storeCategories.find((c) => c.id === p.storeCategoryId)?.name], filters, [p.categoryId], p.active !== false) && matchesAdminFacets(filters, { store: p.storeId, storeCategory: p.storeCategoryId, featured: p.featured }));
+  const storeCategoryOptions = storeCategories.filter((c) => !filters.store || c.storeId === filters.store).map((c) => ({ id: c.id, name: filters.store ? c.name : `${c.name} — ${stores.find((st) => st.id === c.storeId)?.name ?? "loja"}` }));
   const [editing, setEditing] = useState<Product | null>(null);
   const blank: Product = {
     id: "",
@@ -352,7 +354,11 @@ function ProductsAdmin() {
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
         {saveNotice && <p role="status" className="px-3 pt-3 text-sm text-primary">{saveNotice}</p>}
-        <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} categories={categories} status />
+        <AdminSearchBar value={filters} onChange={(next) => setFilters(next.store !== filters.store ? { ...next, storeCategory: "" } : next)} count={filtered.length} categories={categories} status selects={[
+          { key: "store", label: "Filtrar loja", all: "Todas as lojas", options: stores },
+          { key: "storeCategory", label: "Filtrar categoria dentro da loja", all: "Todas as categorias da loja", options: storeCategoryOptions },
+          { key: "featured", label: "Filtrar destaque", all: "Com e sem destaque", options: FEATURED_OPTIONS },
+        ]} />
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
             <tr><th className="p-3">Produto</th><th className="p-3">Loja</th><th className="p-3">Preço</th><th className="p-3">Destaque</th><th className="p-3">Status</th><th className="p-3"></th></tr>
@@ -485,14 +491,14 @@ function StoresAdmin() {
   const router = useRouter();
   const { stores, categories } = useData();
   const [filters, setFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
-  const filtered = stores.filter((s) => matchesAdminSearch([s.name, s.whatsapp, s.address], filters, [s.categoryId], !s.blocked));
+  const filtered = stores.filter((s) => matchesAdminSearch([s.name, s.whatsapp, s.address], filters, [s.categoryId], !s.blocked) && matchesAdminFacets(filters, { featured: s.featured }));
   const [editing, setEditing] = useState<Store | null>(null);
   const blank: Store = { id: "", name: "", logo: "", banner: "", description: "", categoryId: categories[0]?.id ?? "", whatsapp: "", instagram: "", address: "", featured: false, blocked: false };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} categories={categories} status />
+        <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} categories={categories} status selects={[{ key: "featured", label: "Filtrar destaque", all: "Com e sem destaque", options: FEATURED_OPTIONS }]} />
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
             <tr><th className="p-3">Loja</th><th className="p-3 hidden sm:table-cell">Categoria</th><th className="p-3">Status</th><th className="p-3"></th></tr>
@@ -632,6 +638,7 @@ function StoreForm({ initial, onSave, onCancel }: { initial: Store; onSave: (s: 
       <Field label="Endereço (opcional)"><input className={inputClass} value={s.address ?? ""} onChange={(e) => setS({ ...s, address: e.target.value })} /></Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Destaque"><select className={inputClass} value={s.featured ? "1" : "0"} onChange={(e) => setS({ ...s, featured: e.target.value === "1" })}><option value="0">Não</option><option value="1">Sim</option></select></Field>
+        <Field label="Destacar no banner"><select className={inputClass} value={s.bannerFeatured ? "1" : "0"} onChange={(e) => setS({ ...s, bannerFeatured: e.target.value === "1" })}><option value="0">Não</option><option value="1">Sim</option></select></Field>
         <Field label="Status"><select className={inputClass} value={s.blocked ? "1" : "0"} onChange={(e) => setS({ ...s, blocked: e.target.value === "1" })}><option value="0">Ativa (visível)</option><option value="1">Bloqueada (oculta)</option></select></Field>
       </div>
       <p className="text-xs text-muted-foreground">Ao destacar a loja, todos os seus produtos ativos aparecem em Produtos em destaque na página inicial. Lojas bloqueadas permanecem ocultas.</p>
@@ -808,7 +815,7 @@ function ServicesAdmin() {
       filters,
       [sv.categoryId],
       sv.active,
-    ),
+    ) && matchesAdminFacets(filters, { provider: sv.providerId, featured: sv.featured }),
   );
   const [editing, setEditing] = useState<ProviderService | null>(null);
   const blank: ProviderService = {
@@ -827,7 +834,7 @@ function ServicesAdmin() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <div className="rounded-xl border border-border bg-card overflow-x-auto">
-        <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} categories={serviceCategories} status />
+        <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} categories={serviceCategories} status selects={[{ key: "provider", label: "Filtrar prestador", all: "Todos os prestadores", options: providers }, { key: "featured", label: "Filtrar destaque", all: "Com e sem destaque", options: FEATURED_OPTIONS }]} />
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
             <tr><th className="p-3">Serviço</th><th className="p-3">Prestador</th><th className="p-3">Valor</th><th className="p-3">Status</th><th></th></tr>
@@ -920,25 +927,48 @@ function ServicesAdmin() {
 function BannersAdmin() {
   const { banners, stores, providers } = useData();
   const [filters, setFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
-  const filtered = banners.filter((b) => matchesAdminSearch([b.title, b.subtitle, b.link], filters, [], b.active !== false)).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const filtered = banners.filter((b) => matchesAdminSearch([b.title, b.subtitle, b.link], filters, [], b.active !== false) && matchesAdminFacets(filters, { placement: b.placement ?? "inicio", store: b.placement === "loja" ? b.displayStoreId : undefined })).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   const toLocal = (v?: string) => (v ? new Date(new Date(v).getTime() - new Date(v).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
   const fromLocal = (v: string) => (v ? new Date(v).toISOString() : undefined);
   const [editing, setEditing] = useState<Banner | null>(null);
-  const blank: Banner = { id: "", title: "", subtitle: "", image: "", link: "", active: true, position: banners.length + 1 };
+  const timing = carouselTiming(banners);
+  const [timingError, setTimingError] = useState("");
+  const saveTiming = async (next: { autoplay: boolean; intervalSeconds: number }) => {
+    setTimingError("");
+    try {
+      for (const b of banners) await dataApi.upsert("banners", { ...b, ...next });
+    } catch {
+      setTimingError("Não foi possível salvar a rolagem. Tente novamente.");
+    }
+  };
+  const blank: Banner = { id: "", title: "", subtitle: "", image: "", link: "", active: true, position: banners.length + 1, placement: "inicio", ...timing };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="rounded-xl border border-border bg-card overflow-x-auto">
-        <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} status />
+        <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} status selects={[
+          { key: "placement", label: "Filtrar onde aparece", all: "Todos os locais", options: [{ id: "inicio", name: "Página inicial" }, { id: "loja", name: "Página de uma loja" }] },
+          { key: "store", label: "Filtrar loja", all: "Todas as lojas", options: stores },
+        ]} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border p-3 text-sm">
+          <label className="flex items-center gap-2"><input type="checkbox" checked={timing.autoplay} disabled={banners.length === 0} onChange={(e) => saveTiming({ ...timing, autoplay: e.target.checked })} /> Rolagem automática dos banners</label>
+          <label className="flex items-center gap-2">Tempo entre banners
+            <select aria-label="Tempo entre banners" className="rounded-lg border border-border bg-background px-2 py-1.5 text-sm" value={timing.intervalSeconds} disabled={banners.length === 0 || !timing.autoplay} onChange={(e) => saveTiming({ ...timing, intervalSeconds: Number(e.target.value) })}>
+              {[3, 4, 5, 6, 7, 8, 9, 10].map((n) => <option key={n} value={n}>{n} segundos</option>)}
+            </select>
+          </label>
+          {timingError && <p role="alert" className="w-full text-xs text-destructive">{timingError}</p>}
+        </div>
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-3">Ordem</th><th className="p-3">Banner</th><th className="p-3">Status</th><th></th></tr></thead>
+          <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground"><tr><th className="p-3">Ordem</th><th className="p-3">Banner</th><th className="p-3">Onde aparece</th><th className="p-3">Status</th><th></th></tr></thead>
           <tbody>
             {filtered.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Nenhum registro encontrado.</td></tr>}
             {filtered.map((b) => (
               <tr key={b.id} className="border-t border-border">
                 <td className="p-3">{b.position ?? 0}</td>
                 <td className="p-3"><div className="flex items-center gap-2">{b.image && <img src={cardImageUrl(b.image, 160, 80)} alt="" className="h-10 w-20 rounded object-cover" loading="lazy" decoding="async" />}<div className="min-w-0"><div className="font-medium truncate">{b.title}</div><div className="text-xs text-muted-foreground truncate">{b.link}</div></div></div></td>
-                <td className="p-3"><button type="button" onClick={() => dataApi.upsert("banners", { ...b, active: b.active === false })} className={b.active === false ? "text-xs text-muted-foreground underline" : "text-xs font-semibold text-primary underline"}>{b.active === false ? "Inativo" : "Ativo"}</button></td>
+                <td className="p-3 text-xs text-muted-foreground">{b.placement === "loja" ? `Loja: ${stores.find((st) => st.id === b.displayStoreId)?.name ?? "não escolhida"}` : "Página inicial"}</td>
+                <td className="p-3"><button type="button" onClick={() => dataApi.upsert("banners", { ...b, active: b.active === false })} className={b.active === false ? "text-xs text-muted-foreground underline" : "text-xs font-semibold text-primary underline"}>{b.active === false ? "Oculto" : "Visível"}</button></td>
                 <td className="p-3 text-right">
                   <button onClick={() => setEditing(b)} className="mr-2 text-primary"><Pencil className="h-4 w-4" /></button>
                   <button onClick={() => confirm("Excluir banner?") && dataApi.remove("banners", b.id)} className="text-destructive"><Trash2 className="h-4 w-4" /></button>
@@ -962,7 +992,21 @@ function BannersAdmin() {
           <Field label="Subtítulo"><input className={inputClass} value={editing.subtitle} onChange={(e) => setEditing({ ...editing, subtitle: e.target.value })} /></Field>
           <ImageUploadField label="Imagem do banner" value={editing.image} onChange={(v) => setEditing({ ...editing, image: v })} />
           <Field label="Link de destino (loja, serviço ou site externo)"><input className={inputClass} placeholder="/loja/... ou https://..." value={editing.link ?? ""} onChange={(e) => setEditing({ ...editing, link: e.target.value })} /></Field>
-          <Field label="Perfil do anunciante (botão no banner)">
+          <Field label="Onde aparece">
+            <select className={inputClass} value={editing.placement ?? "inicio"} onChange={(e) => setEditing({ ...editing, placement: e.target.value === "loja" ? "loja" : "inicio" })}>
+              <option value="inicio">Página inicial</option>
+              <option value="loja">Página de uma loja</option>
+            </select>
+          </Field>
+          {editing.placement === "loja" && (
+            <Field label="Loja onde o banner aparece">
+              <select className={inputClass} required value={editing.displayStoreId ?? ""} onChange={(e) => setEditing({ ...editing, displayStoreId: e.target.value || undefined })}>
+                <option value="">Escolha a loja</option>
+                {stores.map((st) => <option key={st.id} value={st.id}>{st.name}</option>)}
+              </select>
+            </Field>
+          )}
+          <Field label="Ao tocar, abre a loja ou o prestador">
             <select className={inputClass} value={editing.profileKind && editing.profileId ? `${editing.profileKind}:${editing.profileId}` : ""} onChange={(e) => { const [k, id] = e.target.value.split(":"); setEditing({ ...editing, profileKind: id ? (k as "loja" | "prestador") : undefined, profileId: id || undefined }); }}>
               <option value="">Nenhum</option>
               <optgroup label="Lojas">{stores.map((st) => <option key={st.id} value={`loja:${st.id}`}>{st.name}</option>)}</optgroup>
@@ -972,7 +1016,7 @@ function BannersAdmin() {
           <Field label="Ordem de exibição"><input type="number" className={inputClass} value={editing.position ?? 0} onChange={(e) => setEditing({ ...editing, position: Number(e.target.value) })} /></Field>
           <Field label="Início da exibição (opcional)"><input type="datetime-local" className={inputClass} value={toLocal(editing.startsAt)} onChange={(e) => setEditing({ ...editing, startsAt: fromLocal(e.target.value) })} /></Field>
           <Field label="Término da exibição (opcional)"><input type="datetime-local" className={inputClass} value={toLocal(editing.endsAt)} onChange={(e) => setEditing({ ...editing, endsAt: fromLocal(e.target.value) })} /></Field>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={editing.active !== false} onChange={(e) => setEditing({ ...editing, active: e.target.checked })} /> Banner ativo</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={editing.active !== false} onChange={(e) => setEditing({ ...editing, active: e.target.checked })} /> Banner visível</label>
           <div className="flex gap-2 pt-2">
             <button type="submit" className="flex-1 rounded-lg bg-primary py-2 font-semibold text-primary-foreground">Salvar</button>
             <button type="button" onClick={() => setEditing(null)} className="rounded-lg border border-border px-3 py-2 font-medium">Cancelar</button>
@@ -988,7 +1032,7 @@ function BannersAdmin() {
 function ProvidersAdmin() {
   const { providers, serviceCategories, providerServices } = useData();
   const [filters, setFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
-  const filtered = providers.filter((p) => matchesAdminSearch([p.name, p.description, p.phone, p.whatsapp, p.city, p.serviceArea, ...p.categoryIds.map((id) => serviceCategories.find((c) => c.id === id)?.name), ...providerServices.filter((s) => s.providerId === p.id).map((s) => s.name)], filters, p.categoryIds, !p.blocked));
+  const filtered = providers.filter((p) => matchesAdminSearch([p.name, p.description, p.phone, p.whatsapp, p.city, p.serviceArea, ...p.categoryIds.map((id) => serviceCategories.find((c) => c.id === id)?.name), ...providerServices.filter((s) => s.providerId === p.id).map((s) => s.name)], filters, p.categoryIds, !p.blocked) && matchesAdminFacets(filters, { featured: p.featured }));
   const [editing, setEditing] = useState<Provider | null>(null);
   const [managing, setManaging] = useState<Provider | null>(null);
   const blank: Provider = {
@@ -1016,7 +1060,7 @@ function ProvidersAdmin() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
       <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} categories={serviceCategories} status />
+        <AdminSearchBar value={filters} onChange={setFilters} count={filtered.length} categories={serviceCategories} status selects={[{ key: "featured", label: "Filtrar destaque", all: "Com e sem destaque", options: FEATURED_OPTIONS }]} />
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
             <tr>
@@ -1187,6 +1231,7 @@ function ProviderForm({ initial, onSave, onCancel }: { initial: Provider; onSave
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Destaque"><select className={inputClass} value={p.featured ? "1" : "0"} onChange={(e) => setP({ ...p, featured: e.target.value === "1" })}><option value="0">Não</option><option value="1">Sim</option></select></Field>
+        <Field label="Destacar no banner"><select className={inputClass} value={p.bannerFeatured ? "1" : "0"} onChange={(e) => setP({ ...p, bannerFeatured: e.target.value === "1" })}><option value="0">Não</option><option value="1">Sim</option></select></Field>
         <Field label="Status"><select className={inputClass} value={p.blocked ? "1" : "0"} onChange={(e) => setP({ ...p, blocked: e.target.value === "1" })}><option value="0">Ativo (visível)</option><option value="1">Bloqueado (oculto)</option></select></Field>
       </div>
 
@@ -1202,7 +1247,7 @@ function ProviderManage({ provider, onBack }: { provider: Provider; onBack: () =
   const { providerServices, providerWorks, serviceCategories } = useData();
   const [serviceFilters, setServiceFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
   const [workFilters, setWorkFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
-  const myServices = providerServices.filter((s) => s.providerId === provider.id && matchesAdminSearch([s.name, s.description], serviceFilters, [s.categoryId], s.active));
+  const myServices = providerServices.filter((s) => s.providerId === provider.id && matchesAdminSearch([s.name, s.description], serviceFilters, [s.categoryId], s.active) && matchesAdminFacets(serviceFilters, { featured: s.featured }));
   const myWorks = providerWorks.filter((w) => w.providerId === provider.id && matchesAdminSearch([w.title, w.description, w.date], workFilters));
 
   const [editingService, setEditingService] = useState<ProviderService | null>(null);
@@ -1253,7 +1298,7 @@ function ProviderManage({ provider, onBack }: { provider: Provider; onBack: () =
               <Plus className="h-4 w-4" /> Novo serviço
             </button>
           </div>
-          <AdminSearchBar value={serviceFilters} onChange={setServiceFilters} count={myServices.length} categories={serviceCategories} status />
+          <AdminSearchBar value={serviceFilters} onChange={setServiceFilters} count={myServices.length} categories={serviceCategories} status selects={[{ key: "featured", label: "Filtrar destaque", all: "Com e sem destaque", options: FEATURED_OPTIONS }]} />
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
               <tr><th className="p-3">Serviço</th><th className="p-3">Valor</th><th className="p-3">Status</th><th></th></tr>

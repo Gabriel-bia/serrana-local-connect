@@ -13,7 +13,7 @@ import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
 import { orderBySeed, partitionPublicProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
-import { visibleBanners } from "@/lib/banners";
+import { bannersFor, carouselTiming, promotedBanners } from "@/lib/banners";
 import { HomeCategoryMenu } from "@/components/HomeCategoryMenu";
 
 
@@ -161,7 +161,14 @@ function CatalogContent({ data }: { data: CatalogData }) {
   } = data;
   // As próximas telas reaproveitam este catálogo e abrem sem nova espera.
   useEffect(() => { primeCatalog(data); }, [data]);
-  const adBanners = useMemo(() => visibleBanners(banners, Date.now()), [banners]);
+  const adBanners = useMemo(
+    () => [
+      ...bannersFor(banners, { placement: "inicio" }, Date.now()),
+      ...promotedBanners(allStores, allProviders, allProducts, providerServices),
+    ],
+    [banners, allStores, allProviders, allProducts, providerServices],
+  );
+  const bannerTiming = carouselTiming(banners);
   const { seed } = useDiscovery();
 
   const stores = allStores.filter((s) => !s.blocked);
@@ -224,7 +231,7 @@ function CatalogContent({ data }: { data: CatalogData }) {
         providerCategories={providerSections.map((section) => section.category)}
         seed={seed}
       />
-      <AdBannerCarousel banners={adBanners} />
+      <AdBannerCarousel banners={adBanners} {...bannerTiming} />
 
       {featured.length > 0 && <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Produtos em destaque">
         <div className="mb-4 flex items-center gap-2">

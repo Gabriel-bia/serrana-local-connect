@@ -72,6 +72,8 @@ export type Banner = {
   autoplay?: boolean;
   intervalSeconds?: number;
   photos?: string[];
+  /** Gerado a partir de "Destacar no banner"; nunca é gravado. */
+  auto?: boolean;
 };
 
 /* ============ Prestadores de Serviços ============ */

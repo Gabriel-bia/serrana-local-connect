@@ -10,6 +10,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CategoryCarousel } from "@/components/CategoryCarousel";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { AdBannerCarousel } from "@/components/AdBannerCarousel";
+import { bannersFor, carouselTiming } from "@/lib/banners";
 import { useData, useDataReady, loadCatalogSeed } from "@/lib/store";
 
 export const Route = createFileRoute("/loja/$id")({
@@ -35,7 +37,7 @@ function LojaPage() {
   const [selecting, setSelecting] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("");
   useEffect(() => { setSelected(new Set()); setSelecting(false); setCategoryFilter(""); }, [id]);
-  const { stores, products, storeCategories } = useData();
+  const { stores, products, storeCategories, banners } = useData();
   if (!ready) return <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-muted-foreground">Carregando loja…<BackButton fallback="/lojas" /></div>;
   const store = stores.find((s) => s.id === id);
   if (!store || store.blocked) throw notFound();
@@ -53,6 +55,7 @@ function LojaPage() {
     .sort((a, b) => a.position - b.position);
 
   const storeById = { [store.id]: store };
+  const storeBanners = bannersFor(banners, { placement: "loja", storeId: store.id }, Date.now());
   const availableCats = cats.filter((category) => list.some((product) => product.storeCategoryId === category.id));
   const sections = cats
     .map((c) => ({ cat: c, items: visibleList.filter((p) => p.storeCategoryId === c.id) }))
@@ -104,6 +107,8 @@ function LojaPage() {
             <ShareButton title={store.name} text={storeShareMessage(store)} url={publicProfileUrl("loja", store.id)} imageUrl={profileShareImage(store)} />
             </div>
           </div>
+
+          {storeBanners.length > 0 && <div className="mt-6"><AdBannerCarousel banners={storeBanners} {...carouselTiming(banners)} bare /></div>}
 
           <div className="mt-10 pb-10 space-y-10">
             {list.length > 0 && <div className="sticky top-[104px] md:top-16 z-30 -mx-1 space-y-2 border-b border-border bg-background/95 px-1 py-3 backdrop-blur">
