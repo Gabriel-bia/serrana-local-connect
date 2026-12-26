@@ -1,16 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ExternalLink, Send, Store as StoreIcon, Tag } from "lucide-react";
-import { useState } from "react";
+import { ExternalLink, Store as StoreIcon, Tag } from "lucide-react";
 import { AddToBagButton, SaveButton } from "@/components/BagButtons";
-import { OrderShareDialog, type OrderShare } from "@/components/OrderShareDialog";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { useData, useDataReady, formatPrice, loadCatalogSeed, buildWhatsappLink } from "@/lib/store";
+import { useData, useDataReady, formatPrice, loadCatalogSeed } from "@/lib/store";
 import { BackButton } from "@/components/BackButton";
 import { productContactMessage, productWhatsapp } from "@/lib/product-contact";
 import { ShareButton } from "@/components/ShareButton";
 import { productShareMessage, publicProductUrl } from "@/lib/discovery";
-import { logWhatsappClick } from "@/lib/whatsapp-clicks";
 
 export const Route = createFileRoute("/produto/$id")({
   head: ({ params }) => ({ meta: [
@@ -30,7 +28,6 @@ export const Route = createFileRoute("/produto/$id")({
 function ProdutoPage() {
   const { id } = Route.useParams();
   const ready = useDataReady();
-  const [sharing, setSharing] = useState(false);
   const { products, stores, categories } = useData();
   if (!ready) return <div className="min-h-screen grid place-items-center">Carregando produto…</div>;
   const product = products.find((p) => p.id === id);
@@ -40,13 +37,6 @@ function ProdutoPage() {
   const category = categories.find((c) => c.id === product.categoryId);
   const contact = productWhatsapp(product, store);
   const contactMessage = productContactMessage(product, store);
-  const order: OrderShare = {
-    image: { sellerName: store.name, sellerLogo: store.logo, lines: [{ name: product.name, image: product.image, unitPrice: product.price }], description: product.description },
-    text: contactMessage,
-    contactId: store.id,
-    contactName: store.name,
-    whatsapp: contact,
-  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -79,15 +69,8 @@ function ProdutoPage() {
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <AddToBagButton productId={product.id} name={product.name} variant="full" />
               <SaveButton kind="produto" id={product.id} name={product.name} variant="full" />
-              {contact && (
-                <button type="button" onClick={() => setSharing(true)} className="sm:col-span-2 inline-flex items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 font-semibold text-primary transition hover:bg-primary/10">
-                  <Send className="h-5 w-5" /> Enviar com as fotos
-                </button>
-              )}
-              {contact && <ShareButton variant="contact" label="Falar com a loja" title={product.name}
-                text={contactMessage} url={publicProductUrl(product.id)} imageUrl={product.image}
-                contactLink={buildWhatsappLink(contact, contactMessage, true)} contactName={store.name}
-                onClick={() => logWhatsappClick({ storeId: store.id, storeName: store.name })} />}
+              {contact && <WhatsAppButton link={contact} message={contactMessage} replaceMessage
+                label="Falar com a loja" storeId={store.id} storeName={store.name} />}
 
               {store && (
                 <Link
@@ -120,7 +103,6 @@ function ProdutoPage() {
           </div>
         </div>
       </main>
-      <OrderShareDialog order={sharing ? order : null} onClose={() => setSharing(false)} />
       <Footer />
     </div>
   );
