@@ -18,3 +18,6 @@
 - Keep product selection local to each store page and pass optional selection controls through the existing carousel and product card; no catalog writes or authentication changes are required.
 - Serve storage-derived thumbnails in public cards and administrative listings through the shared card-image helper; keep original image URLs for detail views and sharing, and initialize the browser catalog store only when a screen subscribes to it.
 - Render the home hero before the catalog and stream the deferred loader result through an Await boundary so database latency does not block the LCP image.
+- Keep the visit's bag and saved items in one sessionStorage-backed external store with pure rules in a sibling module; never persist them to the database or localStorage.
+- Render order images on a canvas from original catalog photos loaded with crossOrigin and preview them as data URLs, because the site CSP blocks blob image sources; call navigator.share directly in the tap handler.
+- Derive automatic profile banners at render time from the "banner featured" flag instead of storing banner rows; one carousel serves home and store placements with clone slides for seamless looping.

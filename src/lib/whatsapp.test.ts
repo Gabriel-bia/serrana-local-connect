@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { buildWhatsappLink, itemContactMessage } from "./whatsapp";
+import { buildWhatsappLink, itemContactMessage, whatsappPhone } from "./whatsapp";
 
 describe("WhatsApp contact messages", () => {
   const saved = "https://wa.me/5535999990001?text=Mensagem%20cadastrada";
@@ -36,5 +36,13 @@ describe("WhatsApp contact messages", () => {
       const message = itemContactMessage("produto", { id: "p-1", name: "Camisa", image });
       assert.ok(!message.includes(image));
     }
+  });
+});
+describe("telefone exibido antes de abrir a conversa", () => {
+  it("formata o número do link cadastrado", () => {
+    assert.equal(whatsappPhone("https://wa.me/5516992254044"), "(16) 99225-4044");
+    assert.equal(whatsappPhone("https://api.whatsapp.com/send?phone=5535999990001&text=oi"), "(35) 99999-0001");
+    assert.equal(whatsappPhone("https://wa.me/551633334444?text=oi"), "(16) 3333-4444");
+    assert.equal(whatsappPhone(""), "");
   });
 });

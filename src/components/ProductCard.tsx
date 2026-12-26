@@ -9,6 +9,7 @@ import { productShareMessage, publicProductUrl } from "@/lib/discovery";
 import { productWhatsapp } from "@/lib/product-contact";
 import { itemContactMessage } from "@/lib/whatsapp";
 import { cardImageUrl } from "@/lib/card-image";
+import { AddToBagButton, SaveButton } from "@/components/BagButtons";
 
 
 export type ProductSelection = { active: boolean; selected: boolean; toggle: () => void };
@@ -70,6 +71,7 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         {selection?.active && <span className={`absolute right-2 bottom-2 flex h-7 w-7 items-center justify-center rounded-full border-2 ${selection.selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`} aria-hidden="true">{selection.selected && <Check className="h-4 w-4" />}</span>}
+        {!selection?.active && <span className="pointer-events-auto absolute bottom-2 left-2 z-10"><SaveButton kind="produto" id={product.id} name={product.name} /></span>}
         {hasPromo && (
           <span className="absolute top-2 right-2 rounded-full bg-destructive px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive-foreground">
             -{discount}%
@@ -93,10 +95,10 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
               <p className="text-xs text-muted-foreground line-through">{formatPrice(originalPrice)}</p>
           )}
         </div>
-        <div className="mt-2 flex items-center justify-between gap-2">
+        <div className={`mt-2 flex gap-2 ${compact ? "flex-col" : "items-center justify-between"}`}>
           {store && <p className={`min-w-0 truncate text-muted-foreground ${compact ? "text-[10px]" : "text-xs"}`}>{store.name}</p>}
           {!selection?.active && (
-            <span className="pointer-events-auto relative z-10 ml-auto flex items-center gap-1.5">
+            <span className={`pointer-events-auto relative z-10 flex items-center gap-1.5 ${compact ? "justify-between" : "ml-auto"}`}>
               <span data-product-action onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                 <ShareButton
                   variant="icon"
@@ -107,6 +109,7 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
                   imageUrl={product.image}
                 />
               </span>
+              <AddToBagButton productId={product.id} name={product.name} />
           {waLink && (
             <a
               data-product-action

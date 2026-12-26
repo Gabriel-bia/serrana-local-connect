@@ -6,11 +6,11 @@
 - [x] Otimizar o LCP da página inicial com catálogo em streaming; banner confirmado como elemento LCP e teste móvel reduzido de cerca de 656 ms para 584 ms, sem publicar.
 - [x] Etapa 1 — Página inicial compacta com busca laranja fixa, categorias preenchidas, cartões de 122 px, menu inferior e ordenação preservada; validada no computador e celular simulado.
 - [x] Etapa 2 — Lojas com faixas e filtro por categoria interna, busca de Produtos/Lojas/Serviços com categoria, loja e preço, e links diretos de serviços corrigidos; validado no celular simulado.
-- [ ] Pausada a pedido do usuário — Etapa 3 — Completar banners administráveis, rolagem contínua configurável e destaques automáticos.
-- [ ] Etapa 4 — Combinar busca e filtros em todas as listas do painel.
-- [ ] Etapa 5 — Criar sacola por loja e salvos somente na sessão, com envio individual por WhatsApp.
-- [ ] Etapa 6 — Gerar e visualizar imagem PNG do pedido para compartilhar, copiar ou salvar antes da conversa.
-- [ ] Revisar as seis etapas no computador e celular simulado, listar pendências e não publicar.
+- [x] Etapa 3 — Banners com local (início ou página de uma loja), destino, rolagem contínua sem salto, arraste, pausa e tempo de 3 a 10 s; "Destacar no banner" em lojas e prestadores gera banner automático. Validado no computador e celular simulado com banners simulados; painel conferido sem salvar.
+- [x] Etapa 4 — Filtros combinados com a busca nas listas do painel: loja, categoria dentro da loja, prestador, destaque, local do banner e visível/oculto; conferido no painel.
+- [x] Etapa 5 — Sacola por loja e salvos somente em sessionStorage, com quantidade, total, recado, nome, retirada/entrega e confirmação de envio que remove só aquela loja; validado no computador e celular simulado.
+- [x] Etapa 6 — Imagem PNG de 1080 px do pedido, do produto ou do serviço, com prévia, Enviar com as fotos, Copiar/Salvar imagem e Abrir conversa; validado com compartilhamento simulado. Recebimento dentro do WhatsApp em aparelho físico não verificado.
+- [x] Revisar as seis etapas no computador e celular simulado, listar pendências e não publicar.
 
 - [x] Alternar aleatoriamente prestadores, serviços e tópicos a cada visita, mantendo a ordem durante a navegação e os destaques em seção fixa; validado no computador e celular simulado.
 

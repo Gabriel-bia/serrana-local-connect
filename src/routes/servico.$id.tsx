@@ -1,12 +1,16 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Clock, Tag, User } from "lucide-react";
+import { Clock, Send, Tag, User } from "lucide-react";
+import { useState } from "react";
+import { SaveButton } from "@/components/BagButtons";
+import { OrderShareDialog, type OrderShare } from "@/components/OrderShareDialog";
+import { singleItemMessage } from "@/lib/session-bag";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { BackButton } from "@/components/BackButton";
 import { ShareButton } from "@/components/ShareButton";
 import { useData, useDataReady, formatPrice, loadCatalogSeed } from "@/lib/store";
-import { PUBLIC_ORIGIN } from "@/lib/discovery";
+import { PUBLIC_ORIGIN, publicServiceUrl } from "@/lib/discovery";
 import { itemContactMessage } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/servico/$id")({
@@ -27,6 +31,7 @@ export const Route = createFileRoute("/servico/$id")({
 function ServicoPage() {
   const { id } = Route.useParams();
   const ready = useDataReady();
+  const [sharing, setSharing] = useState(false);
   const { providerServices, providers, serviceCategories } = useData();
   if (!ready) return <div className="min-h-screen grid place-items-center">Carregando serviço…</div>;
   const service = providerServices.find((s) => s.id === id);
@@ -35,6 +40,13 @@ function ServicoPage() {
   if (!provider || provider.blocked) throw notFound();
   const category = serviceCategories.find((c) => c.id === service.categoryId);
   const hasPrice = service.price != null && service.price > 0;
+  const order: OrderShare = {
+    image: { sellerName: provider.name, sellerLogo: provider.photo, lines: [{ name: service.name, image: service.image, unitPrice: service.price ?? null }], description: service.description },
+    text: singleItemMessage("servico", service, publicServiceUrl(service.id)),
+    contactId: provider.id,
+    contactName: provider.name,
+    whatsapp: provider.whatsapp,
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -70,6 +82,12 @@ function ServicoPage() {
             )}
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              {provider.whatsapp && (
+                <button type="button" onClick={() => setSharing(true)} className="inline-flex items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 font-semibold text-primary transition hover:bg-primary/10">
+                  <Send className="h-5 w-5" /> Enviar com as fotos
+                </button>
+              )}
+              <SaveButton kind="servico" id={service.id} name={service.name} variant="full" />
               <WhatsAppButton
                 link={provider.whatsapp}
                 storeId={provider.id}
@@ -97,6 +115,7 @@ function ServicoPage() {
           </div>
         </div>
       </main>
+      <OrderShareDialog order={sharing ? order : null} onClose={() => setSharing(false)} />
       <Footer />
     </div>
   );

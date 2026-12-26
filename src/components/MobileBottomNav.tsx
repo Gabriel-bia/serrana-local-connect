@@ -1,5 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Heart, Home, Search, ShoppingBag, Wrench } from "lucide-react";
+import { useBag } from "@/lib/bag-store";
+import { bagCount } from "@/lib/session-bag";
 
 const items = [
   { to: "/", label: "Início", icon: Home },
@@ -11,6 +13,7 @@ const items = [
 
 export function MobileBottomNav() {
   const { pathname } = useLocation();
+  const count = bagCount(useBag());
   if (pathname.startsWith("/admin") || pathname.startsWith("/dashboard") || pathname.startsWith("/auth")) return null;
 
   return (
@@ -27,7 +30,10 @@ export function MobileBottomNav() {
                 className={`flex min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium ${active ? "text-primary" : "text-muted-foreground"}`}
                 aria-current={active ? "page" : undefined}
               >
-                <item.icon className="h-5 w-5 shrink-0" />
+                <span className="relative">
+                  <item.icon className="h-5 w-5 shrink-0" />
+                  {item.to === "/sacola" && count > 0 && <span className="absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground" aria-label={`${count} ${count === 1 ? "item" : "itens"} na sacola`}>{count}</span>}
+                </span>
                 <span className="truncate">{item.label}</span>
               </Link>
             );

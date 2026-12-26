@@ -38,3 +38,16 @@ export function itemContactMessage(kind: "produto" | "servico", item: { id: stri
   }
   return `Olá, vim pelo app Serrana Express! Tenho interesse no ${kind === "produto" ? "produto" : "serviço"}:\n\n• ${item.name} — ${price}${photo}\n\n${url}`;
 }
+/** Telefone legível do contato cadastrado, para a pessoa conferir antes de abrir a conversa. */
+export function whatsappPhone(stored: string): string {
+  let digits = "";
+  try {
+    const url = new URL(stored.trim());
+    digits = (url.searchParams.get("phone") ?? url.pathname).replace(/\D/g, "");
+  } catch {
+    digits = stored.replace(/\D/g, "");
+  }
+  const br = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(digits);
+  if (br) return `(${br[1]}) ${br[2]}-${br[3]}`;
+  return digits ? `+${digits}` : "";
+}

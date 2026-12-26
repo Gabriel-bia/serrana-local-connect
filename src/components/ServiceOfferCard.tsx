@@ -7,6 +7,7 @@ import { itemContactMessage } from "@/lib/whatsapp";
 import { ShareButton } from "@/components/ShareButton";
 import { serviceShareMessage, publicServiceUrl } from "@/lib/discovery";
 import { cardImageUrl } from "@/lib/card-image";
+import { SaveButton } from "@/components/BagButtons";
 
 export function ServiceOfferCard({
   service,
@@ -32,6 +33,7 @@ export function ServiceOfferCard({
           decoding="async"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
+        <span className="absolute bottom-2 left-2 z-10"><SaveButton kind="servico" id={service.id} name={service.name} /></span>
         {service.featured && (
           <span className="absolute top-2 left-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
             Destaque

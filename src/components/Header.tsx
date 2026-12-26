@@ -49,6 +49,8 @@ export function Header() {
           <Link to="/produtos" className="px-3 py-2 rounded-md hover:bg-white/10">Produtos</Link>
           <Link to="/categorias" className="px-3 py-2 rounded-md hover:bg-white/10">Categorias</Link>
           <Link to="/prestadores" className="px-3 py-2 rounded-md hover:bg-white/10">Prestadores</Link>
+          <Link to="/salvos" className="px-3 py-2 rounded-md hover:bg-white/10">Salvos</Link>
+          <Link to="/sacola" className="px-3 py-2 rounded-md hover:bg-white/10">Sacola</Link>
         </nav>
 
         <button
