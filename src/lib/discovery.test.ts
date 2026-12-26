@@ -90,6 +90,17 @@ describe("product discovery rules", () => {
     assert.ok(visit.every((topic, index) => index === 0 || topic.kind !== visit[index - 1]?.kind));
     assert.notEqual(visit[0]?.kind, alternateStoreProviderTopics(stores, providers, 1)[0]?.kind);
   });
+  it("alternates store products and providers by category without store cards or repeated products", () => {
+    const products = ["Limpeza", "Moda"].map((name) => ({ kind: "product" as const, name }));
+    const providers = ["Eletricista", "Odontologia"].map((name) => ({ kind: "provider" as const, name }));
+    for (const seed of [null, 123, 456]) {
+      const topics = alternateBySeed(products, providers, seed);
+      assert.equal(topics.length, 4);
+      assert.equal(new Set(topics.map((topic) => topic.name)).size, 4);
+      assert.ok(topics.every((topic, index) => index === 0 || topic.kind !== topics[index - 1]?.kind));
+      assert.deepEqual(topics.filter((topic) => topic.kind === "product").map((topic) => topic.name), products.map((topic) => topic.name));
+    }
+  });
   it("alternates product and service category topics without dropping categories", () => {
     const productTopics = ["Eletrônicos", "Perfumaria", "Decoração", "Limpeza", "Moda"].map((name) => ({ kind: "product" as const, name }));
     const serviceTopics = ["Odontologia", "Serviços Gerais", "Eletricista"].map((name) => ({ kind: "service" as const, name }));

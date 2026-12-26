@@ -60,3 +60,4 @@
 
 - [x] Alternar lojas e prestadores por categoria e intercalar categorias de produtos e serviços na inicial, usando somente o nome de cada categoria como título e preservando os destaques; validado no computador e celular simulado.
 - [x] Melhorar a loja com produtos em grade e filtros por tópico interno; serviços passam a usar automaticamente a primeira categoria do prestador no perfil e no painel, sem alterar cadastros durante a evolução.
+- [x] Trocar cartões de lojas por produtos na alternância de categorias com prestadores, sem repetir produtos e mantendo destaques e serviços; conferido no computador e celular.

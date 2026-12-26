@@ -6,7 +6,6 @@ import { Footer } from "@/components/Footer";
 import { CategoryCarousel } from "@/components/CategoryCarousel";
 import { ProviderCarousel } from "@/components/ProviderCarousel";
 import { ServiceCarousel } from "@/components/ServiceCarousel";
-import { StoreCarousel } from "@/components/StoreCarousel";
 import { groupProviderServices } from "@/lib/service-discovery";
 import { loadPriorityCatalog, type CatalogData } from "@/lib/catalog.functions";
 import { primeCatalog } from "@/lib/store";
@@ -223,13 +222,6 @@ function CatalogContent({ data }: { data: CatalogData }) {
     return orderBySeed(grouped, seed, (section) => `product-topic:${section.category.id}`);
   }, [common, categories, seed]);
 
-  // Uma sequência única de categorias: produtos e serviços se alternam, sem títulos genéricos.
-  const categoryTopics = useMemo(() => {
-    const productTopics = sections.map((section) => ({ kind: "product" as const, section }));
-    const serviceTopics = serviceSections.map((section) => ({ kind: "service" as const, section }));
-    return alternateBySeed(productTopics, serviceTopics, seed);
-  }, [sections, serviceSections, seed]);
-
   // Agrupar prestadores por categoria de serviço (dinâmico, ignora vazias)
   const providerSections = useMemo(() => {
     const byCat = new Map<string, typeof providers>();
@@ -246,24 +238,13 @@ function CatalogContent({ data }: { data: CatalogData }) {
     return orderBySeed(grouped, seed, (section) => `provider-topic:${section.category.id}`);
   }, [providers, serviceCategories, seed]);
 
-  // Lojas e prestadores também aparecem por categoria, alternados e sem rótulos genéricos.
-  const storeSections = useMemo(() => {
-    const byCat = new Map<string, typeof stores>();
-    for (const store of stores) {
-      const list = byCat.get(store.categoryId) ?? [];
-      list.push(store);
-      byCat.set(store.categoryId, list);
-    }
-    const grouped = categories
-      .map((category) => ({ category, stores: byCat.get(category.id) ?? [] }))
-      .filter((section) => section.stores.length > 0);
-    return orderBySeed(grouped, seed, (section) => `store-topic:${section.category.id}`);
-  }, [stores, categories, seed]);
+  // Alternar produtos das lojas com prestadores, sem cartões de lojas nem produtos repetidos.
   const profileTopics = useMemo(() => {
-    const storeTopics = storeSections.map((section) => ({ kind: "store" as const, section }));
+    const productTopics = sections.map((section) => ({ kind: "product" as const, section }));
     const providerTopics = providerSections.map((section) => ({ kind: "provider" as const, section }));
-    return alternateBySeed(storeTopics, providerTopics, seed);
-  }, [storeSections, providerSections, seed]);
+    return alternateBySeed(productTopics, providerTopics, seed);
+  }, [sections, providerSections, seed]);
+  const categoryTopics = serviceSections.map((section) => ({ kind: "service" as const, section }));
 
   return (
     <>
@@ -296,14 +277,14 @@ function CatalogContent({ data }: { data: CatalogData }) {
                 </span>
                 <h2 className="min-w-0 text-lg font-bold sm:text-xl md:text-2xl">{category.name}</h2>
               </div>
-              {topic.kind === "store" ? (
-                <Link to="/lojas" className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todas</Link>
+              {topic.kind === "product" ? (
+                <Link to="/categoria/$slug" params={{ slug: category.slug }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
               ) : (
                 <Link to="/prestadores" search={{ q: "", cat: category.id, city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
               )}
             </div>
-            {topic.kind === "store" ? (
-              <StoreCarousel stores={topic.section.stores} />
+            {topic.kind === "product" ? (
+              <CategoryCarousel products={topic.section.products} storeById={storeById} compact />
             ) : (
               <ProviderCarousel providers={topic.section.providers} categoryName={category.name} compact />
             )}
@@ -326,17 +307,9 @@ function CatalogContent({ data }: { data: CatalogData }) {
                 <Icon className="h-4 w-4 shrink-0 text-primary" />
                 <h2 className="min-w-0 text-base font-bold sm:text-lg">{category.name}</h2>
               </div>
-              {topic.kind === "product" ? (
-                <Link to="/categoria/$slug" params={{ slug: category.slug }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
-              ) : (
-                <Link to="/prestadores" search={{ q: "", cat: category.id, city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
-              )}
+              <Link to="/prestadores" search={{ q: "", cat: category.id, city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
             </div>
-            {topic.kind === "product" ? (
-              <CategoryCarousel products={topic.section.products} storeById={storeById} compact />
-            ) : (
-              <ServiceCarousel services={topic.section.services} providerById={providerById} compact />
-            )}
+            <ServiceCarousel services={topic.section.services} providerById={providerById} compact />
           </section>
         );
       })}
