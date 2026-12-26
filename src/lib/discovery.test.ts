@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { orderBySeed, orderProducts, partitionProducts, partitionPublicProducts, productShareMessage, profileShareImage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
+import { alternateStoreProviderTopics, orderBySeed, orderProducts, partitionProducts, partitionPublicProducts, productShareMessage, profileShareImage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
 
 const products = Array.from({ length: 24 }, (_, i) => ({ id: `p-${i}`, featured: i < 8, categoryId: `c-${i % 3}` }));
 describe("product discovery rules", () => {
@@ -79,6 +79,22 @@ describe("product discovery rules", () => {
     assert.notDeepEqual(firstVisit.map(key), secondVisit.map(key));
     assert.deepEqual([...firstVisit.map(key)].sort(), [...secondVisit.map(key)].sort());
     assert.equal(new Set(firstVisit.map(key)).size, topics.length);
+  });
+  it("alternates store and provider topics without losing or duplicating entries", () => {
+    const stores = Array.from({ length: 10 }, (_, index) => `store-${index}`);
+    const providers = Array.from({ length: 20 }, (_, index) => `provider-${index}`);
+    const visit = alternateStoreProviderTopics(stores, providers, 123);
+    assert.equal(visit.length, 8);
+    assert.equal(visit.filter((topic) => topic.kind === "store").flatMap((topic) => topic.items).length, stores.length);
+    assert.equal(visit.filter((topic) => topic.kind === "provider").flatMap((topic) => topic.items).length, providers.length);
+    assert.ok(visit.every((topic, index) => index === 0 || topic.kind !== visit[index - 1]?.kind));
+    assert.notEqual(visit[0]?.kind, alternateStoreProviderTopics(stores, providers, 1)[0]?.kind);
+  });
+  it("keeps every provider visible when there are no stores to alternate", () => {
+    const providers = ["provider-1", "provider-2", "provider-3"];
+    const topics = alternateStoreProviderTopics([], providers, 123);
+    assert.deepEqual(topics.flatMap((topic) => topic.items), providers);
+    assert.ok(topics.every((topic) => topic.kind === "provider"));
   });
   it("tapping toggles a selection without duplicating entries", () => {
     const one = toggleProduct(new Set(), "p-1");

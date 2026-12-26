@@ -55,3 +55,5 @@
 
 - [x] Opção "valor a combinar" nos preços de produtos e serviços no admin, com exibição "A combinar" no site
 - [x] Botão de compartilhar (link, descrição e imagem) em todos os cards: produto, serviço, prestador, loja e trabalho
+
+- [x] Alternar faixas de Lojas e Prestadores na inicial, sorteando o primeiro tópico e os produtos em destaque a cada visita, sem erros de hidratação; validado no computador e celular simulado.

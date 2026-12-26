@@ -67,6 +67,57 @@ export function orderBySeed<T>(items: T[], seed: number | null, key: (item: T) =
   });
 }
 
+/** Alterna dois grupos já ordenados e sorteia apenas qual grupo abre a sequência. */
+export function alternateBySeed<T>(first: T[], second: T[], seed: number | null) {
+  const secondFirst = seed !== null && rank("store-provider-topic-start", seed) % 2 === 1;
+  const a = secondFirst ? second : first;
+  const b = secondFirst ? first : second;
+  const alternated: T[] = [];
+  const length = Math.max(a.length, b.length);
+  for (let index = 0; index < length; index++) {
+    const fromA = a[index];
+    if (fromA !== undefined) alternated.push(fromA);
+    const fromB = b[index];
+    if (fromB !== undefined) alternated.push(fromB);
+  }
+  return alternated;
+}
+
+type StoreProviderTopic<Store, Provider> =
+  | { kind: "store"; items: Store[] }
+  | { kind: "provider"; items: Provider[] };
+
+function splitEvenly<T>(items: T[], count: number) {
+  if (count <= 0) return [];
+  return Array.from({ length: count }, (_, index) => items.slice(
+    Math.floor(index * items.length / count),
+    Math.floor((index + 1) * items.length / count),
+  ));
+}
+
+/** Divide os dois cadastros em faixas equilibradas para alternar sem esconder ninguém. */
+export function alternateStoreProviderTopics<Store, Provider>(
+  stores: Store[],
+  providers: Provider[],
+  seed: number | null,
+  maxPerTopic = 6,
+): StoreProviderTopic<Store, Provider>[] {
+  const size = Math.max(1, maxPerTopic);
+  if (stores.length === 0) {
+    return splitEvenly(providers, Math.ceil(providers.length / size)).map((items) => ({ kind: "provider", items }));
+  }
+  if (providers.length === 0) {
+    return splitEvenly(stores, Math.ceil(stores.length / size)).map((items) => ({ kind: "store", items }));
+  }
+  const topicCount = Math.min(
+    Math.max(Math.ceil(stores.length / size), Math.ceil(providers.length / size)),
+    Math.min(stores.length, providers.length),
+  );
+  const storeTopics = splitEvenly(stores, topicCount).map((items): StoreProviderTopic<Store, Provider> => ({ kind: "store", items }));
+  const providerTopics = splitEvenly(providers, topicCount).map((items): StoreProviderTopic<Store, Provider> => ({ kind: "provider", items }));
+  return alternateBySeed(storeTopics, providerTopics, seed);
+}
+
 export function orderProducts<T extends { id: string; featured?: boolean }>(products: T[], seed: number | null) {
   const unique = [...new Map(products.map((product) => [product.id, product])).values()];
   return orderBySeed(unique, seed, (product) => `${product.featured ? "featured" : "common"}:${product.id}`);

@@ -1,5 +1,5 @@
 import { Await, createFileRoute, Link, useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
-import { Suspense, useMemo, useRef, useEffect, useCallback } from "react";
+import { Suspense, useMemo, useRef, useEffect, useCallback, useState } from "react";
 import * as Icons from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -12,7 +12,7 @@ import { loadPriorityCatalog, type CatalogData } from "@/lib/catalog.functions";
 import { primeCatalog } from "@/lib/store";
 import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
-import { orderBySeed, partitionPublicProducts } from "@/lib/discovery";
+import { alternateStoreProviderTopics, orderBySeed, partitionPublicProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
 import { bannersFor, carouselTiming, promotedBanners } from "@/lib/banners";
 import { HomeCategoryMenu } from "@/components/HomeCategoryMenu";
@@ -178,7 +178,10 @@ function CatalogContent({ data }: { data: CatalogData }) {
   } = data;
   // As próximas telas reaproveitam este catálogo e abrem sem nova espera.
   useEffect(() => { primeCatalog(data); }, [data]);
-  const { seed } = useDiscovery();
+  const { seed: discoverySeed } = useDiscovery();
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => { setHydrated(true); }, []);
+  const seed = hydrated ? discoverySeed : null;
 
   const stores = useMemo(
     () => orderBySeed(allStores.filter((s) => !s.blocked), seed, (store) => `store:${store.id}`),
@@ -189,6 +192,10 @@ function CatalogContent({ data }: { data: CatalogData }) {
   const providers = useMemo(
     () => orderBySeed(allProviders.filter((p) => !p.blocked), seed, (provider) => `provider:${provider.id}`),
     [allProviders, seed],
+  );
+  const profileTopics = useMemo(
+    () => alternateStoreProviderTopics(stores, providers, seed),
+    [stores, providers, seed],
   );
   const providerById = Object.fromEntries(providers.map((provider) => [provider.id, provider]));
   const serviceSections = useMemo(() => {
@@ -250,18 +257,33 @@ function CatalogContent({ data }: { data: CatalogData }) {
         </div>
         <CategoryCarousel products={featured} storeById={storeById} compact />
       </section>}
-      {stores.length > 0 && (
-        <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Lojas">
+      {profileTopics.map((topic, topicIndex) => (
+        <section
+          key={`${topic.kind}-${topicIndex}`}
+          className="container mx-auto px-4 py-4 md:py-6"
+          aria-label={topic.kind === "store" ? "Lojas" : "Prestadores"}
+          data-discovery-topic={topic.kind}
+        >
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icons.Store className="h-4 w-4" /></span>
-              <h2 className="text-lg font-bold sm:text-xl md:text-2xl">Lojas</h2>
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                {topic.kind === "store" ? <Icons.Store className="h-4 w-4" /> : <Icons.Wrench className="h-4 w-4" />}
+              </span>
+              <h2 className="text-lg font-bold sm:text-xl md:text-2xl">{topic.kind === "store" ? "Lojas" : "Prestadores"}</h2>
             </div>
-            <Link to="/lojas" className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todas</Link>
+            {topic.kind === "store" ? (
+              <Link to="/lojas" className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todas</Link>
+            ) : (
+              <Link to="/prestadores" search={{ q: "", cat: "", city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
+            )}
           </div>
-          <StoreCarousel stores={stores} />
+          {topic.kind === "store" ? (
+            <StoreCarousel stores={topic.items} />
+          ) : (
+            <ProviderCarousel providers={topic.items} compact />
+          )}
         </section>
-      )}
+      ))}
 
       {sections.length > 0 && (
         <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Produtos">
@@ -289,7 +311,7 @@ function CatalogContent({ data }: { data: CatalogData }) {
         </section>
       )}
 
-      {(serviceSections.length > 0 || providerSections.length > 0) && (
+      {serviceSections.length > 0 && (
         <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Serviços">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
@@ -305,19 +327,10 @@ function CatalogContent({ data }: { data: CatalogData }) {
                 <ServiceCarousel services={services} providerById={providerById} compact />
               </section>
             ))}
-            {providerSections.map(({ category, providers: catProviders }) => (
-              <section key={`providers-${category.id}`} aria-label={`Prestadores — ${category.name}`}>
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <h3 className="min-w-0 text-base font-bold sm:text-lg">Prestadores — {category.name}</h3>
-                  <Link to="/prestadores" search={{ q: "", cat: category.id, city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
-                </div>
-                <ProviderCarousel providers={catProviders} categoryName={category.name} compact />
-              </section>
-            ))}
           </div>
         </section>
       )}
-      {stores.length === 0 && sections.length === 0 && providerSections.length === 0 && serviceSections.length === 0 && featured.length === 0 && (
+      {stores.length === 0 && providers.length === 0 && sections.length === 0 && serviceSections.length === 0 && featured.length === 0 && (
         <section className="container mx-auto px-4 py-16 text-center">
           <p className="text-muted-foreground">Nenhum produto, loja ou serviço cadastrado ainda.</p>
         </section>
