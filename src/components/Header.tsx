@@ -44,15 +44,6 @@ export function Header() {
 
         {searchForm(false)}
 
-        <nav className="hidden md:flex items-center gap-1 text-sm" aria-label="Navegação principal">
-          <Link to="/" className="px-3 py-2 rounded-md hover:bg-white/10">Início</Link>
-          <Link to="/produtos" className="px-3 py-2 rounded-md hover:bg-white/10">Produtos</Link>
-          <Link to="/categorias" className="px-3 py-2 rounded-md hover:bg-white/10">Categorias</Link>
-          <Link to="/prestadores" className="px-3 py-2 rounded-md hover:bg-white/10">Prestadores</Link>
-          <Link to="/salvos" className="px-3 py-2 rounded-md hover:bg-white/10">Salvos</Link>
-          <Link to="/sacola" className="px-3 py-2 rounded-md hover:bg-white/10">Sacola</Link>
-        </nav>
-
         <button
           onClick={() => setOpen((v) => !v)}
           className="md:hidden ml-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md hover:bg-white/10"
@@ -63,12 +54,23 @@ export function Header() {
         </button>
       </div>
 
+      <nav className="container mx-auto hidden items-center gap-1 px-4 pb-2 text-sm md:flex" aria-label="Navegação principal">
+        <Link to="/" className="px-3 py-2 rounded-md hover:bg-white/10">Início</Link>
+        <Link to="/lojas" className="px-3 py-2 rounded-md hover:bg-white/10">Lojas</Link>
+        <Link to="/produtos" className="px-3 py-2 rounded-md hover:bg-white/10">Produtos</Link>
+        <Link to="/categorias" className="px-3 py-2 rounded-md hover:bg-white/10">Categorias</Link>
+        <Link to="/prestadores" className="px-3 py-2 rounded-md hover:bg-white/10">Prestadores</Link>
+        <Link to="/salvos" className="px-3 py-2 rounded-md hover:bg-white/10">Salvos</Link>
+        <Link to="/sacola" className="px-3 py-2 rounded-md hover:bg-white/10">Sacola</Link>
+      </nav>
+
       {searchForm(true)}
 
       {open && (
         <div className="md:hidden border-t border-white/20 bg-primary px-4 py-3">
           <nav className="flex flex-col" aria-label="Menu móvel">
             <Link to="/" className="py-2" onClick={() => setOpen(false)}>Início</Link>
+            <Link to="/lojas" className="py-2" onClick={() => setOpen(false)}>Lojas</Link>
             <Link to="/produtos" className="py-2" onClick={() => setOpen(false)}>Produtos</Link>
             <Link to="/categorias" className="py-2" onClick={() => setOpen(false)}>Categoria Produtos</Link>
             <Link to="/prestadores" className="py-2" onClick={() => setOpen(false)}>Prestadores</Link>

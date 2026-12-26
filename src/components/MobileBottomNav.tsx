@@ -1,11 +1,12 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Heart, Home, Search, ShoppingBag, Wrench } from "lucide-react";
+import { Heart, Home, Search, ShoppingBag, Store, Wrench } from "lucide-react";
 import { useBag } from "@/lib/bag-store";
 import { bagCount } from "@/lib/session-bag";
 
 const items = [
   { to: "/", label: "Início", icon: Home },
   { to: "/busca", label: "Buscar", icon: Search },
+  { to: "/lojas", label: "Lojas", icon: Store },
   { to: "/prestadores", label: "Serviços", icon: Wrench },
   { to: "/salvos", label: "Salvos", icon: Heart },
   { to: "/sacola", label: "Sacola", icon: ShoppingBag },
@@ -20,7 +21,7 @@ export function MobileBottomNav() {
     <>
       <div className="h-16 md:hidden" aria-hidden="true" />
       <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_oklch(0.2_0.02_30_/_0.08)] backdrop-blur md:hidden" aria-label="Navegação inferior">
-        <div className="grid h-16 grid-cols-5">
+        <div className="grid h-16 grid-cols-6">
           {items.map((item) => {
             const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
             return (

@@ -30,12 +30,22 @@ export function HomeCategoryMenu({
     return orderBySeed(all, seed, (item) => `menu:${item.key}`);
   }, [productCategories, providerCategories, seed]);
 
-  if (items.length === 0) return null;
-
   return (
     <nav className="border-b border-border bg-card" aria-label="Categorias com itens">
       <div className="container mx-auto overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex w-max gap-3">
+          <Link to="/lojas" className="flex shrink-0 flex-col items-center gap-1.5">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary"><Icons.Store className="h-4 w-4" /></span>
+            <span className="w-16 text-center text-[10px] font-medium leading-tight">Lojas</span>
+          </Link>
+          <Link to="/produtos" className="flex shrink-0 flex-col items-center gap-1.5">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary"><Icons.ShoppingBag className="h-4 w-4" /></span>
+            <span className="w-16 text-center text-[10px] font-medium leading-tight">Produtos</span>
+          </Link>
+          <Link to="/prestadores" search={{ q: "", cat: "", city: "" }} className="flex shrink-0 flex-col items-center gap-1.5">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary"><Icons.Wrench className="h-4 w-4" /></span>
+            <span className="w-16 text-center text-[10px] font-medium leading-tight">Serviços</span>
+          </Link>
           {items.map((item) => {
             const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[item.icon] ?? Icons.Tag;
             const content = (
