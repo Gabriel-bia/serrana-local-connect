@@ -244,7 +244,10 @@ function CatalogContent({ data }: { data: CatalogData }) {
     const providerTopics = providerSections.map((section) => ({ kind: "provider" as const, section }));
     return alternateBySeed(productTopics, providerTopics, seed);
   }, [sections, providerSections, seed]);
-  const categoryTopics = serviceSections.map((section) => ({ kind: "service" as const, section }));
+  const discoveryTopics = useMemo(() => {
+    const serviceTopics = serviceSections.map((section) => ({ kind: "service" as const, section }));
+    return alternateBySeed(profileTopics, serviceTopics, seed);
+  }, [profileTopics, serviceSections, seed]);
 
   return (
     <>
@@ -260,7 +263,7 @@ function CatalogContent({ data }: { data: CatalogData }) {
         </div>
         <CategoryCarousel products={featured} storeById={storeById} compact />
       </section>}
-      {profileTopics.map((topic) => {
+      {discoveryTopics.map((topic) => {
         const category = topic.section.category;
         const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Tag;
         return (
@@ -285,31 +288,11 @@ function CatalogContent({ data }: { data: CatalogData }) {
             </div>
             {topic.kind === "product" ? (
               <CategoryCarousel products={topic.section.products} storeById={storeById} compact />
-            ) : (
+            ) : topic.kind === "provider" ? (
               <ProviderCarousel providers={topic.section.providers} categoryName={category.name} compact />
+            ) : (
+              <ServiceCarousel services={topic.section.services} providerById={providerById} compact />
             )}
-          </section>
-        );
-      })}
-
-      {categoryTopics.map((topic) => {
-        const category = topic.section.category;
-        const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Tag;
-        return (
-          <section
-            key={`${topic.kind}-${category.id}`}
-            className="container mx-auto px-4 py-4 md:py-6"
-            aria-label={category.name}
-            data-category-topic={topic.kind}
-          >
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2">
-                <Icon className="h-4 w-4 shrink-0 text-primary" />
-                <h2 className="min-w-0 text-base font-bold sm:text-lg">{category.name}</h2>
-              </div>
-              <Link to="/prestadores" search={{ q: "", cat: category.id, city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
-            </div>
-            <ServiceCarousel services={topic.section.services} providerById={providerById} compact />
           </section>
         );
       })}

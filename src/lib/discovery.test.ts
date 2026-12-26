@@ -101,6 +101,19 @@ describe("product discovery rules", () => {
       assert.deepEqual(topics.filter((topic) => topic.kind === "product").map((topic) => topic.name), products.map((topic) => topic.name));
     }
   });
+  it("interleaves services among product and provider topics instead of collecting them at the end", () => {
+    const products = ["Limpeza", "Moda"].map((name) => ({ kind: "product" as const, name }));
+    const providers = ["Elétrica", "Saúde"].map((name) => ({ kind: "provider" as const, name }));
+    const services = ["Instalação", "Consulta", "Reparos"].map((name) => ({ kind: "service" as const, name }));
+    for (const seed of [null, 123, 456]) {
+      const profiles = alternateBySeed(products, providers, seed);
+      const topics = alternateBySeed(profiles, services, seed);
+      assert.equal(topics.length, 7);
+      assert.equal(new Set(topics.map((topic) => topic.name)).size, 7);
+      assert.deepEqual(topics.filter((topic) => topic.kind !== "service"), profiles);
+      assert.ok(topics.slice(0, 6).every((topic, index, list) => index === 0 || (topic.kind === "service") !== (list[index - 1]?.kind === "service")));
+    }
+  });
   it("alternates product and service category topics without dropping categories", () => {
     const productTopics = ["Eletrônicos", "Perfumaria", "Decoração", "Limpeza", "Moda"].map((name) => ({ kind: "product" as const, name }));
     const serviceTopics = ["Odontologia", "Serviços Gerais", "Eletricista"].map((name) => ({ kind: "service" as const, name }));
