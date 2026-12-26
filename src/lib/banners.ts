@@ -54,6 +54,21 @@ export function promotedBanners(
   return [...fromStores, ...fromProviders];
 }
 
+/** Monta a rolagem da inicial somente com os banners cadastrados e os destaques automáticos. */
+export function homeBanners(
+  banners: Banner[],
+  stores: Store[],
+  providers: Provider[],
+  products: Product[],
+  services: ProviderService[],
+  now: number,
+): Banner[] {
+  return [
+    ...bannersFor(banners, { placement: "inicio" }, now),
+    ...promotedBanners(stores, providers, products, services),
+  ];
+}
+
 /** Rolagem automática definida no painel; o tempo fica sempre entre 3 e 10 segundos. */
 export function carouselTiming(banners: Banner[]): { autoplay: boolean; intervalSeconds: number } {
   const first = banners.find((b) => !b.auto);

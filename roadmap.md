@@ -62,3 +62,4 @@
 - [x] Melhorar a loja com produtos em grade e filtros por tópico interno; serviços passam a usar automaticamente a primeira categoria do prestador no perfil e no painel, sem alterar cadastros durante a evolução.
 - [x] Trocar cartões de lojas por produtos na alternância de categorias com prestadores, sem repetir produtos e mantendo destaques e serviços; conferido no computador e celular.
 - [x] Intercalar tópicos de serviços entre produtos e prestadores na inicial, preservando categorias, sorteio e destaques; conferido no computador e celular.
+- [x] Tornar o banner principal do Serrana Express um banner cadastrado e editável no painel, na primeira posição da rolagem, preservando os dois banners existentes e sem duplicar a imagem fixa; conferido na inicial e no painel.

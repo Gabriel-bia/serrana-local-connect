@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { bannersFor, carouselTiming, promotedBanners, visibleBanners } from "./banners";
+import { bannersFor, carouselTiming, homeBanners, promotedBanners, visibleBanners } from "./banners";
 
 const b = (id: string, extra: object = {}) => ({ id, title: id, subtitle: "", image: "https://x/i.jpg", ...extra });
 const now = new Date("2026-06-15T12:00:00Z").getTime();
@@ -25,6 +25,17 @@ describe("local dos banners", () => {
   });
   it("mostra na página de uma loja somente os banners daquela loja", () => {
     assert.deepEqual(bannersFor(list, { placement: "loja", storeId: "a" }, now).map((x) => x.id), ["loja-a"]);
+  });
+});
+
+describe("banner principal da inicial", () => {
+  it("usa o cadastro na ordem escolhida, sem acrescentar uma cópia fixa", () => {
+    const result = homeBanners([
+      b("outro", { position: 2 }),
+      b("inicio-serrana-express", { position: 1 }),
+      b("loja", { placement: "loja", displayStoreId: "a" }),
+    ], [], [], [], [], now);
+    assert.deepEqual(result.map((x) => x.id), ["inicio-serrana-express", "outro"]);
   });
 });
 

@@ -13,11 +13,11 @@ import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
 import { alternateBySeed, orderBySeed, partitionPublicProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
-import { bannersFor, carouselTiming, promotedBanners } from "@/lib/banners";
+import { carouselTiming, homeBanners } from "@/lib/banners";
 import { HomeCategoryMenu } from "@/components/HomeCategoryMenu";
 import type { Banner } from "@/data/seed";
 
-const HOME_HERO_BANNER: Banner = {
+const HOME_HERO_FALLBACK: Banner = {
   id: "inicio-serrana-express",
   title: "Serrana Express — Encontre produtos e serviços da sua cidade em um só lugar",
   subtitle: "",
@@ -110,7 +110,7 @@ function HomePage() {
 
       {/* A imagem institucional abre a rolagem; não há mais um banner fixo separado. */}
       <div className="container relative mx-auto px-4 pt-2 pb-4">
-        <Suspense fallback={<AdBannerCarousel banners={[HOME_HERO_BANNER]} autoplay={false} bare heroLayout />}>
+        <Suspense fallback={<AdBannerCarousel banners={[HOME_HERO_FALLBACK]} autoplay={false} bare heroLayout />}>
           <Await promise={catalog}>
             {(data) => <HomeBannerCarousel data={data} />}
           </Await>
@@ -154,12 +154,9 @@ function HomePage() {
 
 function HomeBannerCarousel({ data }: { data: CatalogData }) {
   const { banners, stores, products, providers, providerServices } = data;
+  // O banner principal vem do cadastro e pode ser editado como os demais.
   const adBanners = useMemo(
-    () => [
-      HOME_HERO_BANNER,
-      ...bannersFor(banners, { placement: "inicio" }, Date.now()),
-      ...promotedBanners(stores, providers, products, providerServices),
-    ],
+    () => homeBanners(banners, stores, providers, products, providerServices, Date.now()),
     [banners, stores, providers, products, providerServices],
   );
   const bannerTiming = carouselTiming(banners);
