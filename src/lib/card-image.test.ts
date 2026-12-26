@@ -13,6 +13,14 @@ describe("miniaturas dos cards", () => {
     assert.equal(result.searchParams.get("quality"), "75");
   });
 
+  it("reduz também as fotos novas gravadas pelo endereço da Lovable Cloud", () => {
+    const source = "https://c--abc-prod.lovable.cloud/storage/v1/object/public/catalog-images/products/nova.jpg";
+    const result = new URL(cardImageUrl(source));
+    assert.equal(result.hostname, "c--abc-prod.lovable.cloud");
+    assert.equal(result.pathname, "/storage/v1/render/image/public/catalog-images/products/nova.jpg");
+    assert.equal(result.searchParams.get("width"), "480");
+  });
+
   it("mantém imagens externas inalteradas", () => {
     const source = "https://imagens.exemplo.com/foto.jpg";
     assert.equal(cardImageUrl(source), source);

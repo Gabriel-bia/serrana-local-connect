@@ -10,7 +10,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CategoryCarousel } from "@/components/CategoryCarousel";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { useData, useDataReady } from "@/lib/store";
+import { useData, useDataReady, loadCatalogSeed } from "@/lib/store";
 
 export const Route = createFileRoute("/loja/$id")({
   head: ({ params }) => ({ meta: [
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/loja/$id")({
     { property: "og:description", content: "Confira os produtos e entre em contato diretamente com esta loja." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
+  loader: loadCatalogSeed,
   component: LojaPage,
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4">Loja não encontrada<BackButton fallback="/lojas" /></div>

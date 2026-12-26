@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useMatches,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -14,6 +15,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { DiscoveryProvider } from "@/components/DiscoveryProvider";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { CatalogSeedContext, primeCatalog } from "@/lib/store";
+import type { CatalogData } from "@/lib/catalog.functions";
 
 function NotFoundComponent() {
   return (
@@ -93,6 +96,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      // Abre cedo a conexão com o armazenamento das fotos dos cartões.
+      { rel: "preconnect", href: "https://lqrekihvxywxcjczkomv.supabase.co" },
+      ...(import.meta.env.VITE_SUPABASE_URL
+        ? [{ rel: "preconnect", href: String(import.meta.env.VITE_SUPABASE_URL) }]
+        : []),
     ],
   }),
   shellComponent: RootShell,
@@ -117,11 +125,26 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Páginas públicas recebem o catálogo do servidor no próprio HTML.
+  const catalogSeed = useMatches({
+    select: (matches): CatalogData | null => {
+      for (const match of matches) {
+        const data = match.loaderData as { catalogSeed?: CatalogData | null } | undefined;
+        if (data?.catalogSeed) return data.catalogSeed;
+      }
+      return null;
+    },
+  });
+  useEffect(() => {
+    if (catalogSeed) primeCatalog(catalogSeed);
+  }, [catalogSeed]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <DiscoveryProvider><Outlet /><MobileBottomNav /></DiscoveryProvider>
+      <CatalogSeedContext.Provider value={catalogSeed}>
+        <DiscoveryProvider><Outlet /><MobileBottomNav /></DiscoveryProvider>
+      </CatalogSeedContext.Provider>
     </QueryClientProvider>
   );
 }

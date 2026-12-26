@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
 import { StoreCard } from "@/components/StoreCard";
 import { ServiceOfferCard } from "@/components/ServiceOfferCard";
-import { useData, useDataReady } from "@/lib/store";
+import { useData, useDataReady, loadCatalogSeed } from "@/lib/store";
 import { useDiscovery } from "@/components/DiscoveryProvider";
 import { orderBySeed } from "@/lib/discovery";
 import { matchesCatalogSearch } from "@/lib/catalog-search";
@@ -32,6 +32,7 @@ export const Route = createFileRoute("/busca")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  loader: loadCatalogSeed,
   component: BuscaPage,
 });
 

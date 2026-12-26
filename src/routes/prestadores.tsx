@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProviderCard } from "@/components/ProviderCard";
-import { useData } from "@/lib/store";
+import { useData, loadCatalogSeed } from "@/lib/store";
 import { z } from "zod";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { useDiscovery } from "@/components/DiscoveryProvider";
@@ -32,6 +32,7 @@ export const Route = createFileRoute("/prestadores")({
       },
     ],
   }),
+  loader: loadCatalogSeed,
   component: PrestadoresPage,
 });
 

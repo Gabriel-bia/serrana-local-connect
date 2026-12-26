@@ -3,7 +3,7 @@ import { ExternalLink, Store as StoreIcon, Tag } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { useData, useDataReady, formatPrice } from "@/lib/store";
+import { useData, useDataReady, formatPrice, loadCatalogSeed } from "@/lib/store";
 import { BackButton } from "@/components/BackButton";
 import { productWhatsapp } from "@/lib/product-contact";
 import { itemContactMessage } from "@/lib/whatsapp";
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/produto/$id")({
     { property: "og:description", content: "Veja os detalhes deste produto de uma loja local." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
+  loader: loadCatalogSeed,
   component: ProdutoPage,
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4">Produto não encontrado<BackButton fallback="/produtos" /></div>

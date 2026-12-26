@@ -10,7 +10,8 @@ export function cardImageUrl(source: string, width = 480, height = 480): string 
     const url = new URL(source);
     if (
       url.protocol !== "https:" ||
-      !url.hostname.endsWith(".supabase.co") ||
+      // Fotos novas são gravadas pelo endereço da Lovable Cloud; ambas aceitam miniaturas.
+      !(url.hostname.endsWith(".supabase.co") || url.hostname.endsWith(".lovable.cloud")) ||
       !url.pathname.startsWith(PUBLIC_OBJECT_PREFIX)
     ) {
       return source;

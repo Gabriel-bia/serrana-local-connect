@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Prioridade — Corrigir os links dos produtos para o destino de loja cadastrado.
+- [x] Revisão — Botão de conversa dos produtos abre o WhatsApp cadastrado no próprio produto (loja só como reserva); conferido com os 11 produtos da LB Estação Essências. Pendente do usuário: confirmar o número da própria loja LB no painel.
+- [x] Revisão — Lojas, produtos, busca, categorias e prestadores chegam prontos do servidor e fotos novas usam miniaturas; medido no celular simulado.
 
 - [x] Otimizar o LCP da página inicial com catálogo em streaming; banner confirmado como elemento LCP e teste móvel reduzido de cerca de 656 ms para 584 ms, sem publicar.
 - [x] Etapa 1 — Página inicial compacta com busca laranja fixa, categorias preenchidas, cartões de 122 px, menu inferior e ordenação preservada; validada no computador e celular simulado.

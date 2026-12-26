@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StoreCard } from "@/components/StoreCard";
-import { useData } from "@/lib/store";
+import { useData, loadCatalogSeed } from "@/lib/store";
 import { useDiscovery } from "@/components/DiscoveryProvider";
 import { orderBySeed } from "@/lib/discovery";
 
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/lojas")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: loadCatalogSeed,
   component: LojasPage,
 });
 

@@ -6,7 +6,7 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { ServiceCarousel } from "@/components/ServiceCarousel";
 import { groupProviderServices } from "@/lib/service-discovery";
 import { WorkCard } from "@/components/WorkCard";
-import { useData, useDataReady } from "@/lib/store";
+import { useData, useDataReady, loadCatalogSeed } from "@/lib/store";
 import { BackButton } from "@/components/BackButton";
 import { ShareButton } from "@/components/ShareButton";
 import { profileShareImage, providerShareMessage, publicProfileUrl } from "@/lib/discovery";
@@ -19,6 +19,7 @@ export const Route = createFileRoute("/prestador/$id")({
     { property: "og:description", content: "Confira os serviços e fale diretamente com este profissional." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
+  loader: loadCatalogSeed,
   component: PrestadorPage,
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">

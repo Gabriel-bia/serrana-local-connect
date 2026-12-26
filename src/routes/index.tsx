@@ -8,6 +8,7 @@ import { ProviderCarousel } from "@/components/ProviderCarousel";
 import { ServiceCarousel } from "@/components/ServiceCarousel";
 import { groupProviderServices } from "@/lib/service-discovery";
 import { loadPriorityCatalog, type CatalogData } from "@/lib/catalog.functions";
+import { primeCatalog } from "@/lib/store";
 import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
 import { orderBySeed, partitionPublicProducts } from "@/lib/discovery";
@@ -19,7 +20,7 @@ import { HomeCategoryMenu } from "@/components/HomeCategoryMenu";
 export const Route = createFileRoute("/")({
   head: () => ({
     links: [
-      { rel: "preload", as: "image", href: heroBanner.url, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: heroBanner.url, fetchPriority: "high" },
     ],
     meta: [
       { title: "Serrana Express — Vitrine digital da sua cidade" },
@@ -158,6 +159,8 @@ function CatalogContent({ data }: { data: CatalogData }) {
     providerServices,
     banners,
   } = data;
+  // As próximas telas reaproveitam este catálogo e abrem sem nova espera.
+  useEffect(() => { primeCatalog(data); }, [data]);
   const adBanners = useMemo(() => visibleBanners(banners, Date.now()), [banners]);
   const { seed } = useDiscovery();
 

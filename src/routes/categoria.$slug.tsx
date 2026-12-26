@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
-import { useData, useDataReady } from "@/lib/store";
+import { useData, useDataReady, loadCatalogSeed } from "@/lib/store";
 import { BackButton } from "@/components/BackButton";
 
 export const Route = createFileRoute("/categoria/$slug")({
@@ -13,6 +13,7 @@ export const Route = createFileRoute("/categoria/$slug")({
     { property: "og:description", content: "Descubra produtos de lojas locais nesta categoria." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
+  loader: loadCatalogSeed,
   component: CategoriaPage,
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4">Categoria não encontrada<BackButton fallback="/categorias" /></div>

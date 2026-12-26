@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { BackButton } from "@/components/BackButton";
 import { ShareButton } from "@/components/ShareButton";
-import { useData, useDataReady, formatPrice } from "@/lib/store";
+import { useData, useDataReady, formatPrice, loadCatalogSeed } from "@/lib/store";
 import { PUBLIC_ORIGIN } from "@/lib/discovery";
 import { itemContactMessage } from "@/lib/whatsapp";
 
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/servico/$id")({
     { property: "og:description", content: "Veja os detalhes deste serviço de um prestador local." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
+  loader: loadCatalogSeed,
   component: ServicoPage,
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4">Serviço não encontrado<BackButton fallback="/prestadores" /></div>

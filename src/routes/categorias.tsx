@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
-import { useData } from "@/lib/store";
+import { useData, loadCatalogSeed } from "@/lib/store";
 import { z } from "zod";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/categorias")({
       { name: "description", content: "Explore todas as categorias de produtos e serviços locais." },
     ],
   }),
+  loader: loadCatalogSeed,
   component: CategoriasPage,
 });
 

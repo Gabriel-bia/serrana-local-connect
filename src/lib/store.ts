@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { uploadCatalogImage } from "@/lib/catalog.functions";
+import { loadPriorityCatalog, uploadCatalogImage, type CatalogData } from "@/lib/catalog.functions";
 import type {
   Banner,
   Category,
@@ -371,12 +371,37 @@ async function loadAll(): Promise<void> {
 }
 
 
+/** Catálogo entregue pelo servidor junto com a página, usado até a carga do navegador terminar. */
+export const CatalogSeedContext = createContext<CatalogData | null>(null);
+
+/** Aproveita um catálogo já recebido do servidor para as próximas telas abrirem sem espera. */
+export function primeCatalog(seed: CatalogData) {
+  if (ready || typeof window === "undefined") return;
+  state = { ...state, ...seed };
+  ready = true;
+  notify();
+}
+
+/** Loader das páginas públicas: cartões já chegam no HTML; no navegador reaproveita o catálogo em memória. */
+export async function loadCatalogSeed(): Promise<{ catalogSeed: CatalogData | null }> {
+  if (typeof window !== "undefined" && ready) return { catalogSeed: null };
+  try {
+    const seed = await loadPriorityCatalog();
+    return { catalogSeed: seed.stores.length || seed.products.length || seed.providers.length ? seed : null };
+  } catch (err) {
+    console.error("[store] catalog seed failed", err);
+    return { catalogSeed: null };
+  }
+}
+
 export function useDataReady(): boolean {
-  return useSyncExternalStore(
+  const seed = useContext(CatalogSeedContext);
+  const live = useSyncExternalStore(
     subscribe,
     () => ready,
     () => ready,
   );
+  return live || seed != null;
 }
 
 // Recarrega apenas as tabelas alteradas, agrupando eventos próximos.
@@ -421,11 +446,18 @@ function ensureLoaded() {
 
 
 export function useData(): DataShape {
-  return useSyncExternalStore(
+  const seed = useContext(CatalogSeedContext);
+  const live = useSyncExternalStore(
     subscribe,
     () => state,
     () => state,
   );
+  const isReady = useSyncExternalStore(
+    subscribe,
+    () => ready,
+    () => ready,
+  );
+  return useMemo(() => (isReady || !seed ? live : { ...live, ...seed }), [isReady, seed, live]);
 }
 
 /** Envia imagens embutidas (data URL) para o armazenamento e devolve a linha com URLs. */

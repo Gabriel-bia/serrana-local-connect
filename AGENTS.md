@@ -3,7 +3,8 @@
 - Keep WhatsApp URL and item-message logic in a browser-safe helper; item contacts explicitly replace saved text, while general contacts preserve it so registered greetings are not lost.
 - Reuse ShareButton for product photos: native file sharing carries the product link in text, while direct WhatsApp contact and unsupported devices use a public HTTPS photo link because WhatsApp deep links cannot attach files.
 
-- Store WhatsApp changes synchronize linked product contacts in a database trigger under existing RLS; public product actions resolve the store contact first and administrative saves reload products to avoid stale copied links.
+- Store WhatsApp changes synchronize linked product contacts in a database trigger under existing RLS; public product actions open the contact saved on the product and fall back to its linked store only when the product has none, so the button always matches the administrative record.
+- Public catalog routes use the shared catalog-seed loader so cards arrive in the server HTML; the root exposes the seed through context and primes the browser store, which then answers later navigations from memory.
 
 - Administrative search filters the existing database-backed live catalog with shared accent-insensitive matching; reload on administrative entry to include admin-only inactive rows.
 - Product activation is persisted independently of featured status; public views exclude inactive products and existing admin RLS retains read/edit access.

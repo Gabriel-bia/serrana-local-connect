@@ -6,7 +6,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
-import { useData } from "@/lib/store";
+import { useData, loadCatalogSeed } from "@/lib/store";
 
 const searchSchema = z.object({
   q: fallback(z.string(), "").default(""),
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/produtos")({
       { property: "og:description", content: "Encontre produtos de todas as lojas da sua cidade." },
     ],
   }),
+  loader: loadCatalogSeed,
   component: ProdutosPage,
 });
 
