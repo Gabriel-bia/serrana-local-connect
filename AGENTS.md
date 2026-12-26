@@ -1,6 +1,6 @@
  # Architecture rules
 
-- Keep WhatsApp URL and item-message logic in a browser-safe helper; item contacts explicitly replace saved text, while general contacts preserve it so registered greetings are not lost.
+- Keep WhatsApp URL and item-message logic in browser-safe helpers; product contact messages combine the linked store's registered greeting with the selected item and price, while general contacts preserve saved text and services use their item message.
 - Reuse ShareButton for product photos: native file sharing carries the product link in text, while direct WhatsApp contact and unsupported devices use a public HTTPS photo link because WhatsApp deep links cannot attach files.
 
 - Store WhatsApp changes synchronize linked product contacts in a database trigger under existing RLS; public product actions open the contact saved on the product and fall back to its linked store only when the product has none, so the button always matches the administrative record.

@@ -3,13 +3,11 @@ import { ExternalLink, Send, Store as StoreIcon, Tag } from "lucide-react";
 import { useState } from "react";
 import { AddToBagButton, SaveButton } from "@/components/BagButtons";
 import { OrderShareDialog, type OrderShare } from "@/components/OrderShareDialog";
-import { singleItemMessage } from "@/lib/session-bag";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useData, useDataReady, formatPrice, loadCatalogSeed, buildWhatsappLink } from "@/lib/store";
 import { BackButton } from "@/components/BackButton";
-import { productWhatsapp } from "@/lib/product-contact";
-import { itemContactMessage } from "@/lib/whatsapp";
+import { productContactMessage, productWhatsapp } from "@/lib/product-contact";
 import { ShareButton } from "@/components/ShareButton";
 import { productShareMessage, publicProductUrl } from "@/lib/discovery";
 import { logWhatsappClick } from "@/lib/whatsapp-clicks";
@@ -41,9 +39,10 @@ function ProdutoPage() {
   if (!store || store.blocked) throw notFound();
   const category = categories.find((c) => c.id === product.categoryId);
   const contact = productWhatsapp(product, store);
+  const contactMessage = productContactMessage(product, store);
   const order: OrderShare = {
     image: { sellerName: store.name, sellerLogo: store.logo, lines: [{ name: product.name, image: product.image, unitPrice: product.price }], description: product.description },
-    text: singleItemMessage("produto", product, publicProductUrl(product.id)),
+    text: contactMessage,
     contactId: store.id,
     contactName: store.name,
     whatsapp: contact,
@@ -86,8 +85,8 @@ function ProdutoPage() {
                 </button>
               )}
               {contact && <ShareButton variant="contact" label="Falar com a loja" title={product.name}
-                text={itemContactMessage("produto", product)} url={publicProductUrl(product.id)} imageUrl={product.image}
-                contactLink={buildWhatsappLink(contact, itemContactMessage("produto", product), true)} contactName={store.name}
+                text={contactMessage} url={publicProductUrl(product.id)} imageUrl={product.image}
+                contactLink={buildWhatsappLink(contact, contactMessage, true)} contactName={store.name}
                 onClick={() => logWhatsappClick({ storeId: store.id, storeName: store.name })} />}
 
               {store && (

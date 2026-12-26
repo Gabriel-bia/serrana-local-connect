@@ -6,8 +6,7 @@ import { formatPrice, buildWhatsappLink } from "@/lib/store";
 import { logWhatsappClick } from "@/lib/whatsapp-clicks";
 import { ShareButton } from "@/components/ShareButton";
 import { productShareMessage, publicProductUrl } from "@/lib/discovery";
-import { productWhatsapp } from "@/lib/product-contact";
-import { itemContactMessage } from "@/lib/whatsapp";
+import { productContactMessage, productWhatsapp } from "@/lib/product-contact";
 import { cardImageUrl } from "@/lib/card-image";
 import { AddToBagButton, SaveButton } from "@/components/BagButtons";
 
@@ -24,6 +23,7 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
   };
   useEffect(() => cancelHold, []);
   const waLink = productWhatsapp(product, store);
+  const contactMessage = productContactMessage(product, store);
   const originalPrice = product.originalPrice;
   const hasPromo =
     product.price > 0 && originalPrice != null && originalPrice > 0 && originalPrice > product.price;
@@ -113,8 +113,8 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
           {waLink && (
             <span data-product-action>
               <ShareButton variant="contact-icon" label="Conversar no WhatsApp" title={product.name}
-                text={itemContactMessage("produto", product)} url={publicProductUrl(product.id)} imageUrl={product.image}
-                contactLink={buildWhatsappLink(waLink, itemContactMessage("produto", product), true)} contactName={store?.name}
+                text={contactMessage} url={publicProductUrl(product.id)} imageUrl={product.image}
+                contactLink={buildWhatsappLink(waLink, contactMessage, true)} contactName={store?.name}
                 onClick={(e) => { e.stopPropagation(); if (store) logWhatsappClick({ storeId: store.id, storeName: store.name }); }} />
             </span>
           )}

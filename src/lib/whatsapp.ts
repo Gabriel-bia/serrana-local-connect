@@ -20,7 +20,7 @@ export function buildWhatsappLink(stored: string, message?: string, replaceMessa
   return url.toString();
 }
 
-export function itemContactMessage(kind: "produto" | "servico", item: { id: string; name: string; price?: number | null; providerId?: string; image?: string }) {
+export function itemContactMessage(kind: "produto" | "servico", item: { id: string; name: string; price?: number | null; providerId?: string; image?: string }, greeting?: string) {
   const price = item.price != null && Number.isFinite(item.price) && item.price > 0
     ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(item.price)
     : "valor a combinar";
@@ -36,7 +36,7 @@ export function itemContactMessage(kind: "produto" | "servico", item: { id: stri
       // Only public absolute image links can be opened by the recipient.
     }
   }
-  return `Olá, vim pelo app Serrana Express! Tenho interesse no ${kind === "produto" ? "produto" : "serviço"}:\n\n• ${item.name} — ${price}${photo}\n\n${url}`;
+  return `${greeting?.trim() || "Olá, vim pelo app Serrana Express!"} Tenho interesse no ${kind === "produto" ? "produto" : "serviço"}:\n\n• ${item.name} — ${price}${photo}\n\n${url}`;
 }
 /** Telefone legível do contato cadastrado, para a pessoa conferir antes de abrir a conversa. */
 export function whatsappPhone(stored: string): string {
