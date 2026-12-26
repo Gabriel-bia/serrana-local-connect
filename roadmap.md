@@ -1,9 +1,11 @@
 # Roadmap
 
+- [ ] Prioridade — Corrigir os links dos produtos para o destino de loja cadastrado.
+
 - [x] Otimizar o LCP da página inicial com catálogo em streaming; banner confirmado como elemento LCP e teste móvel reduzido de cerca de 656 ms para 584 ms, sem publicar.
 - [x] Etapa 1 — Página inicial compacta com busca laranja fixa, categorias preenchidas, cartões de 122 px, menu inferior e ordenação preservada; validada no computador e celular simulado.
 - [x] Etapa 2 — Lojas com faixas e filtro por categoria interna, busca de Produtos/Lojas/Serviços com categoria, loja e preço, e links diretos de serviços corrigidos; validado no celular simulado.
-- [ ] Etapa 3 — Completar banners administráveis, rolagem contínua configurável e destaques automáticos.
+- [ ] Pausada a pedido do usuário — Etapa 3 — Completar banners administráveis, rolagem contínua configurável e destaques automáticos.
 - [ ] Etapa 4 — Combinar busca e filtros em todas as listas do painel.
 - [ ] Etapa 5 — Criar sacola por loja e salvos somente na sessão, com envio individual por WhatsApp.
 - [ ] Etapa 6 — Gerar e visualizar imagem PNG do pedido para compartilhar, copiar ou salvar antes da conversa.

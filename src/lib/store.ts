@@ -96,6 +96,10 @@ const map = {
       endsAt: (r.ends_at as string) ?? undefined,
       profileKind: (r.profile_kind as Banner["profileKind"]) ?? undefined,
       profileId: (r.profile_id as string) ?? undefined,
+      placement: r.placement === "loja" ? "loja" : "inicio",
+      displayStoreId: (r.display_store_id as string) ?? undefined,
+      autoplay: r.autoplay !== false,
+      intervalSeconds: Number(r.interval_seconds ?? 5),
     }),
     toRow: (b: Banner): Row => ({
       id: b.id,
@@ -109,6 +113,10 @@ const map = {
       ends_at: b.endsAt || null,
       profile_kind: b.profileKind && b.profileId ? b.profileKind : null,
       profile_id: b.profileKind && b.profileId ? b.profileId : null,
+      placement: b.placement ?? "inicio",
+      display_store_id: b.placement === "loja" ? b.displayStoreId || null : null,
+      autoplay: b.autoplay !== false,
+      interval_seconds: Math.min(10, Math.max(3, b.intervalSeconds ?? 5)),
     }),
   },
   stores: {
@@ -125,6 +133,7 @@ const map = {
       address: (r.address as string) ?? undefined,
       featured: Boolean(r.featured),
       blocked: r.blocked ? true : undefined,
+      bannerFeatured: Boolean(r.banner_featured),
     }),
     toRow: (s: Store): Row => ({
       id: s.id,
@@ -138,6 +147,7 @@ const map = {
       address: s.address ?? null,
       featured: !!s.featured,
       blocked: !!s.blocked,
+      banner_featured: !!s.bannerFeatured,
     }),
   },
   products: {
@@ -229,6 +239,7 @@ const map = {
       categoryIds: (r.category_ids as string[]) ?? [],
       featured: Boolean(r.featured),
       blocked: r.blocked ? true : undefined,
+      bannerFeatured: Boolean(r.banner_featured),
     }),
     toRow: (p: Provider): Row => ({
       id: p.id,
@@ -246,6 +257,7 @@ const map = {
       category_ids: p.categoryIds ?? [],
       featured: !!p.featured,
       blocked: !!p.blocked,
+      banner_featured: !!p.bannerFeatured,
     }),
   },
   providerServices: {

@@ -50,6 +50,13 @@
       "when": 1795769991700,
       "tag": "0006_banner_profile_link",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798295931603,
+      "tag": "0007_banner_locations_and_promotions",
+      "breakpoints": true
     }
   ]
 }

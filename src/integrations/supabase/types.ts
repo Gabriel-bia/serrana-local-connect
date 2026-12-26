@@ -22,17 +22,18 @@ export type Database = {
           code: number
           completed_at: string | null
           created_at: string
-          current_data: Json
+          current_data: NonNullable<Json>
           description: string
           id: string
           notes: string
           origin: string
-          requested_data: Json
+          requested_data: NonNullable<Json>
           status: string
           store_id: string | null
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           assignee?: string
@@ -40,12 +41,12 @@ export type Database = {
           code?: number
           completed_at?: string | null
           created_at?: string
-          current_data?: Json
+          current_data?: NonNullable<Json>
           description?: string
           id?: string
           notes?: string
           origin?: string
-          requested_data?: Json
+          requested_data?: NonNullable<Json>
           status?: string
           store_id?: string | null
           type?: string
@@ -58,12 +59,12 @@ export type Database = {
           code?: number
           completed_at?: string | null
           created_at?: string
-          current_data?: Json
+          current_data?: NonNullable<Json>
           description?: string
           id?: string
           notes?: string
           origin?: string
-          requested_data?: Json
+          requested_data?: NonNullable<Json>
           status?: string
           store_id?: string | null
           type?: string
@@ -101,6 +102,7 @@ export type Database = {
           request_id: string | null
           summary: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor?: string
@@ -142,11 +144,15 @@ export type Database = {
       banners: {
         Row: {
           active: boolean
+          autoplay: boolean
           created_at: string
+          display_store_id: string | null
           ends_at: string | null
           id: string
           image: string
+          interval_seconds: number
           link: string | null
+          placement: string
           position: number
           profile_id: string | null
           profile_kind: string | null
@@ -155,13 +161,18 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
+          autoplay?: boolean
           created_at?: string
+          display_store_id?: string | null
           ends_at?: string | null
           id: string
           image?: string
+          interval_seconds?: number
           link?: string | null
+          placement?: string
           position?: number
           profile_id?: string | null
           profile_kind?: string | null
@@ -172,11 +183,15 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          autoplay?: boolean
           created_at?: string
+          display_store_id?: string | null
           ends_at?: string | null
           id?: string
           image?: string
+          interval_seconds?: number
           link?: string | null
+          placement?: string
           position?: number
           profile_id?: string | null
           profile_kind?: string | null
@@ -185,7 +200,15 @@ export type Database = {
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "banners_display_store_id_fkey"
+            columns: ["display_store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       categories: {
         Row: {
@@ -196,6 +219,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string
@@ -225,6 +249,7 @@ export type Database = {
           store_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -273,6 +298,7 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category_id?: string | null
@@ -332,6 +358,7 @@ export type Database = {
           provider_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category_id?: string | null
@@ -373,6 +400,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -397,6 +425,7 @@ export type Database = {
       }
       providers: {
         Row: {
+          banner_featured: boolean
           blocked: boolean
           category_ids: string[]
           city: string | null
@@ -415,7 +444,9 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
+          banner_featured?: boolean
           blocked?: boolean
           category_ids?: string[]
           city?: string | null
@@ -435,6 +466,7 @@ export type Database = {
           whatsapp?: string
         }
         Update: {
+          banner_featured?: boolean
           blocked?: boolean
           category_ids?: string[]
           city?: string | null
@@ -464,6 +496,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string
@@ -494,6 +527,7 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -527,6 +561,7 @@ export type Database = {
           store_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -557,6 +592,7 @@ export type Database = {
         Row: {
           address: string | null
           banner: string
+          banner_featured: boolean
           blocked: boolean
           category_id: string | null
           created_at: string
@@ -569,9 +605,11 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           banner?: string
+          banner_featured?: boolean
           blocked?: boolean
           category_id?: string | null
           created_at?: string
@@ -587,6 +625,7 @@ export type Database = {
         Update: {
           address?: string | null
           banner?: string
+          banner_featured?: boolean
           blocked?: boolean
           category_id?: string | null
           created_at?: string
@@ -617,6 +656,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assignee?: string
           client_id?: string | null
@@ -671,6 +711,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -693,6 +734,7 @@ export type Database = {
           store_id: string
           store_name: string
         }
+        ComputedFields: never
         Insert: {
           clicked_at?: string
           created_at?: string

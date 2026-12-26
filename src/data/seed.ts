@@ -17,6 +17,7 @@ export type Store = {
   address?: string;
   featured: boolean;
   blocked?: boolean;
+  bannerFeatured?: boolean;
 };
 
 export type Product = {
@@ -66,6 +67,11 @@ export type Banner = {
   endsAt?: string;
   profileKind?: "loja" | "prestador";
   profileId?: string;
+  placement?: "inicio" | "loja";
+  displayStoreId?: string;
+  autoplay?: boolean;
+  intervalSeconds?: number;
+  photos?: string[];
 };
 
 /* ============ Prestadores de Serviços ============ */
@@ -93,6 +99,7 @@ export type Provider = {
   categoryIds: string[];
   featured: boolean;
   blocked?: boolean;
+  bannerFeatured?: boolean;
 };
 
 export type ProviderService = {

@@ -111,6 +111,10 @@ export const loadPriorityCatalog = createServerFn({ method: "GET" }).handler(
         link: x.link ? String(x.link) : undefined,
         active: x.active !== false,
         position: Number(x.position ?? 0),
+        placement: x.placement === "loja" ? "loja" : "inicio",
+        displayStoreId: x.display_store_id ? String(x.display_store_id) : undefined,
+        autoplay: x.autoplay !== false,
+        intervalSeconds: Number(x.interval_seconds ?? 5),
         ...(x.starts_at ? { startsAt: String(x.starts_at) } : {}),
         ...(x.ends_at ? { endsAt: String(x.ends_at) } : {}),
         ...(x.profile_kind && x.profile_id ? { profileKind: x.profile_kind as "loja" | "prestador", profileId: String(x.profile_id) } : {}),
@@ -127,6 +131,7 @@ export const loadPriorityCatalog = createServerFn({ method: "GET" }).handler(
         address: x.address ? String(x.address) : undefined,
         featured: Boolean(x.featured),
         blocked: x.blocked ? true : undefined,
+        bannerFeatured: Boolean(x.banner_featured),
       })),
       providers: rows(providers).map((x): Provider => ({
         id: String(x.id ?? ""),
@@ -144,6 +149,7 @@ export const loadPriorityCatalog = createServerFn({ method: "GET" }).handler(
         categoryIds: Array.isArray(x.category_ids) ? (x.category_ids as string[]) : [],
         featured: Boolean(x.featured),
         blocked: x.blocked ? true : undefined,
+        bannerFeatured: Boolean(x.banner_featured),
       })),
       products: rows(products).map((x): Product => ({
         id: String(x.id ?? ""),
