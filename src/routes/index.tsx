@@ -12,7 +12,7 @@ import { loadPriorityCatalog, type CatalogData } from "@/lib/catalog.functions";
 import { primeCatalog } from "@/lib/store";
 import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
-import { alternateStoreProviderTopics, orderBySeed, partitionPublicProducts } from "@/lib/discovery";
+import { alternateBySeed, alternateStoreProviderTopics, orderBySeed, partitionPublicProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
 import { bannersFor, carouselTiming, promotedBanners } from "@/lib/banners";
 import { HomeCategoryMenu } from "@/components/HomeCategoryMenu";
@@ -227,6 +227,13 @@ function CatalogContent({ data }: { data: CatalogData }) {
     return orderBySeed(grouped, seed, (section) => `product-topic:${section.category.id}`);
   }, [common, categories, seed]);
 
+  // Uma sequência única de categorias: produtos e serviços se alternam, sem títulos genéricos.
+  const categoryTopics = useMemo(() => {
+    const productTopics = sections.map((section) => ({ kind: "product" as const, section }));
+    const serviceTopics = serviceSections.map((section) => ({ kind: "service" as const, section }));
+    return alternateBySeed(productTopics, serviceTopics, seed);
+  }, [sections, serviceSections, seed]);
+
   // Agrupar prestadores por categoria de serviço (dinâmico, ignora vazias)
   const providerSections = useMemo(() => {
     const byCat = new Map<string, typeof providers>();
@@ -285,51 +292,36 @@ function CatalogContent({ data }: { data: CatalogData }) {
         </section>
       ))}
 
-      {sections.length > 0 && (
-        <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Produtos">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icons.ShoppingBag className="h-4 w-4" /></span>
-            <h2 className="text-lg font-bold sm:text-xl md:text-2xl">Produtos</h2>
-          </div>
-          <div className="space-y-6">
-            {sections.map(({ category, products }) => {
-              const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Tag;
-              return (
-                <section key={category.id} aria-label={`Produtos — ${category.name}`}>
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Icon className="h-4 w-4 shrink-0 text-primary" />
-                      <h3 className="min-w-0 text-base font-bold sm:text-lg">{category.name}</h3>
-                    </div>
-                    <Link to="/categoria/$slug" params={{ slug: category.slug }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
-                  </div>
-                  <CategoryCarousel products={products} storeById={storeById} compact />
-                </section>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {serviceSections.length > 0 && (
-        <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Serviços">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icons.Wrench className="h-4 w-4" /></span>
-              <h2 className="text-lg font-bold sm:text-xl md:text-2xl">Serviços</h2>
+      {categoryTopics.map((topic) => {
+        const category = topic.section.category;
+        const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Tag;
+        return (
+          <section
+            key={`${topic.kind}-${category.id}`}
+            className="container mx-auto px-4 py-4 md:py-6"
+            aria-label={category.name}
+            data-category-topic={topic.kind}
+          >
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <Icon className="h-4 w-4 shrink-0 text-primary" />
+                <h2 className="min-w-0 text-base font-bold sm:text-lg">{category.name}</h2>
+              </div>
+              {topic.kind === "product" ? (
+                <Link to="/categoria/$slug" params={{ slug: category.slug }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
+              ) : (
+                <Link to="/prestadores" search={{ q: "", cat: category.id, city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
+              )}
             </div>
-            <Link to="/prestadores" search={{ q: "", cat: "", city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
-          </div>
-          <div className="space-y-6">
-            {serviceSections.map(({ category, services }) => (
-              <section key={`services-${category.id}`} aria-label={`Serviços — ${category.name}`}>
-                <h3 className="mb-3 text-base font-bold sm:text-lg">Serviços — {category.name}</h3>
-                <ServiceCarousel services={services} providerById={providerById} compact />
-              </section>
-            ))}
-          </div>
-        </section>
-      )}
+            {topic.kind === "product" ? (
+              <CategoryCarousel products={topic.section.products} storeById={storeById} compact />
+            ) : (
+              <ServiceCarousel services={topic.section.services} providerById={providerById} compact />
+            )}
+          </section>
+        );
+      })}
+
       {stores.length === 0 && providers.length === 0 && sections.length === 0 && serviceSections.length === 0 && featured.length === 0 && (
         <section className="container mx-auto px-4 py-16 text-center">
           <p className="text-muted-foreground">Nenhum produto, loja ou serviço cadastrado ainda.</p>

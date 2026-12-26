@@ -57,3 +57,5 @@
 - [x] Botão de compartilhar (link, descrição e imagem) em todos os cards: produto, serviço, prestador, loja e trabalho
 
 - [x] Alternar faixas de Lojas e Prestadores na inicial, sorteando o primeiro tópico e os produtos em destaque a cada visita, sem erros de hidratação; validado no computador e celular simulado.
+
+- [x] Alternar categorias de produtos e serviços na inicial, usando somente o nome de cada categoria como título e preservando destaques e faixas de lojas/prestadores; validado no computador e celular simulado.

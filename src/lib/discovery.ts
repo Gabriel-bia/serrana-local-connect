@@ -68,11 +68,11 @@ export function orderBySeed<T>(items: T[], seed: number | null, key: (item: T) =
 }
 
 /** Alterna dois grupos já ordenados e sorteia apenas qual grupo abre a sequência. */
-export function alternateBySeed<T>(first: T[], second: T[], seed: number | null) {
+export function alternateBySeed<First, Second>(first: First[], second: Second[], seed: number | null): (First | Second)[] {
   const secondFirst = seed !== null && rank("store-provider-topic-start", seed) % 2 === 1;
-  const a = secondFirst ? second : first;
-  const b = secondFirst ? first : second;
-  const alternated: T[] = [];
+  const a: (First | Second)[] = secondFirst ? second : first;
+  const b: (First | Second)[] = secondFirst ? first : second;
+  const alternated: (First | Second)[] = [];
   const length = Math.max(a.length, b.length);
   for (let index = 0; index < length; index++) {
     const fromA = a[index];

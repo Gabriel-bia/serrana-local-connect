@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { alternateStoreProviderTopics, orderBySeed, orderProducts, partitionProducts, partitionPublicProducts, productShareMessage, profileShareImage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
+import { alternateBySeed, alternateStoreProviderTopics, orderBySeed, orderProducts, partitionProducts, partitionPublicProducts, productShareMessage, profileShareImage, providerShareMessage, publicProductUrl, publicProfileUrl, publicServiceUrl, selectedProductsMessage, serviceShareMessage, toggleProduct } from "./discovery";
 
 const products = Array.from({ length: 24 }, (_, i) => ({ id: `p-${i}`, featured: i < 8, categoryId: `c-${i % 3}` }));
 describe("product discovery rules", () => {
@@ -89,6 +89,14 @@ describe("product discovery rules", () => {
     assert.equal(visit.filter((topic) => topic.kind === "provider").flatMap((topic) => topic.items).length, providers.length);
     assert.ok(visit.every((topic, index) => index === 0 || topic.kind !== visit[index - 1]?.kind));
     assert.notEqual(visit[0]?.kind, alternateStoreProviderTopics(stores, providers, 1)[0]?.kind);
+  });
+  it("alternates product and service category topics without dropping categories", () => {
+    const productTopics = ["Eletrônicos", "Perfumaria", "Decoração", "Limpeza", "Moda"].map((name) => ({ kind: "product" as const, name }));
+    const serviceTopics = ["Odontologia", "Serviços Gerais", "Eletricista"].map((name) => ({ kind: "service" as const, name }));
+    const topics = alternateBySeed(productTopics, serviceTopics, 123);
+    assert.equal(topics.length, productTopics.length + serviceTopics.length);
+    assert.deepEqual(topics.map((topic) => topic.name).sort(), [...productTopics, ...serviceTopics].map((topic) => topic.name).sort());
+    assert.ok(topics.slice(0, serviceTopics.length * 2).every((topic, index, list) => index === 0 || topic.kind !== list[index - 1]?.kind));
   });
   it("keeps every provider visible when there are no stores to alternate", () => {
     const providers = ["provider-1", "provider-2", "provider-3"];
