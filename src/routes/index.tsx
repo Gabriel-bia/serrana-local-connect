@@ -12,7 +12,7 @@ import { loadPriorityCatalog, type CatalogData } from "@/lib/catalog.functions";
 import { primeCatalog } from "@/lib/store";
 import heroBanner from "@/assets/hero-banner-serrana-v2.webp.asset.json";
 import { useDiscovery } from "@/components/DiscoveryProvider";
-import { alternateBySeed, alternateStoreProviderTopics, orderBySeed, partitionPublicProducts } from "@/lib/discovery";
+import { alternateBySeed, orderBySeed, partitionPublicProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
 import { bannersFor, carouselTiming, promotedBanners } from "@/lib/banners";
 import { HomeCategoryMenu } from "@/components/HomeCategoryMenu";
@@ -193,10 +193,6 @@ function CatalogContent({ data }: { data: CatalogData }) {
     () => orderBySeed(allProviders.filter((p) => !p.blocked), seed, (provider) => `provider:${provider.id}`),
     [allProviders, seed],
   );
-  const profileTopics = useMemo(
-    () => alternateStoreProviderTopics(stores, providers, seed),
-    [stores, providers, seed],
-  );
   const providerById = Object.fromEntries(providers.map((provider) => [provider.id, provider]));
   const serviceSections = useMemo(() => {
     const grouped = groupProviderServices(providerServices, serviceCategories, providers);
@@ -250,6 +246,25 @@ function CatalogContent({ data }: { data: CatalogData }) {
     return orderBySeed(grouped, seed, (section) => `provider-topic:${section.category.id}`);
   }, [providers, serviceCategories, seed]);
 
+  // Lojas e prestadores também aparecem por categoria, alternados e sem rótulos genéricos.
+  const storeSections = useMemo(() => {
+    const byCat = new Map<string, typeof stores>();
+    for (const store of stores) {
+      const list = byCat.get(store.categoryId) ?? [];
+      list.push(store);
+      byCat.set(store.categoryId, list);
+    }
+    const grouped = categories
+      .map((category) => ({ category, stores: byCat.get(category.id) ?? [] }))
+      .filter((section) => section.stores.length > 0);
+    return orderBySeed(grouped, seed, (section) => `store-topic:${section.category.id}`);
+  }, [stores, categories, seed]);
+  const profileTopics = useMemo(() => {
+    const storeTopics = storeSections.map((section) => ({ kind: "store" as const, section }));
+    const providerTopics = providerSections.map((section) => ({ kind: "provider" as const, section }));
+    return alternateBySeed(storeTopics, providerTopics, seed);
+  }, [storeSections, providerSections, seed]);
+
   return (
     <>
       <HomeCategoryMenu
@@ -264,33 +279,37 @@ function CatalogContent({ data }: { data: CatalogData }) {
         </div>
         <CategoryCarousel products={featured} storeById={storeById} compact />
       </section>}
-      {profileTopics.map((topic, topicIndex) => (
-        <section
-          key={`${topic.kind}-${topicIndex}`}
-          className="container mx-auto px-4 py-4 md:py-6"
-          aria-label={topic.kind === "store" ? "Lojas" : "Prestadores"}
-          data-discovery-topic={topic.kind}
-        >
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                {topic.kind === "store" ? <Icons.Store className="h-4 w-4" /> : <Icons.Wrench className="h-4 w-4" />}
-              </span>
-              <h2 className="text-lg font-bold sm:text-xl md:text-2xl">{topic.kind === "store" ? "Lojas" : "Prestadores"}</h2>
+      {profileTopics.map((topic) => {
+        const category = topic.section.category;
+        const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Tag;
+        return (
+          <section
+            key={`${topic.kind}-${category.id}`}
+            className="container mx-auto px-4 py-4 md:py-6"
+            aria-label={category.name}
+            data-discovery-topic={topic.kind}
+          >
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <h2 className="min-w-0 text-lg font-bold sm:text-xl md:text-2xl">{category.name}</h2>
+              </div>
+              {topic.kind === "store" ? (
+                <Link to="/lojas" className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todas</Link>
+              ) : (
+                <Link to="/prestadores" search={{ q: "", cat: category.id, city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
+              )}
             </div>
             {topic.kind === "store" ? (
-              <Link to="/lojas" className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todas</Link>
+              <StoreCarousel stores={topic.section.stores} />
             ) : (
-              <Link to="/prestadores" search={{ q: "", cat: "", city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
+              <ProviderCarousel providers={topic.section.providers} categoryName={category.name} compact />
             )}
-          </div>
-          {topic.kind === "store" ? (
-            <StoreCarousel stores={topic.items} />
-          ) : (
-            <ProviderCarousel providers={topic.items} compact />
-          )}
-        </section>
-      ))}
+          </section>
+        );
+      })}
 
       {categoryTopics.map((topic) => {
         const category = topic.section.category;
