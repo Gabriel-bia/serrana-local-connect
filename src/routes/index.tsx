@@ -16,6 +16,14 @@ import { orderBySeed, partitionPublicProducts } from "@/lib/discovery";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
 import { bannersFor, carouselTiming, promotedBanners } from "@/lib/banners";
 import { HomeCategoryMenu } from "@/components/HomeCategoryMenu";
+import type { Banner } from "@/data/seed";
+
+const HOME_HERO_BANNER: Banner = {
+  id: "inicio-serrana-express",
+  title: "Serrana Express — Encontre produtos e serviços da sua cidade em um só lugar",
+  subtitle: "",
+  image: heroBanner.url,
+};
 
 
 export const Route = createFileRoute("/")({
@@ -101,43 +109,38 @@ function HomePage() {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
-      {/* Hero */}
-      <section className="relative bg-white">
-        <div className="relative">
-          <img
-            src={heroBanner.url}
-            alt="Serrana Express — Encontre produtos e serviços da sua cidade em um só lugar"
-            className="block w-full h-auto object-cover"
-            width={1717}
-            height={916}
-            loading="eager"
-            fetchPriority="high"
-          />
-          {/* Acesso administrativo oculto: pressione e segure por 3s */}
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-hidden="true"
-            onPointerDown={startSecretPress}
-            onPointerUp={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              cancelSecretPress();
-            }}
-            onPointerLeave={cancelSecretPress}
-            onPointerCancel={cancelSecretPress}
-            onLostPointerCapture={cancelSecretPress}
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-            }}
-            onContextMenu={(e) => e.preventDefault()}
-            className="absolute right-0 top-0 z-20 h-[18%] w-[18%] cursor-default select-none border-0 bg-transparent p-0 outline-none"
-            style={{ WebkitTapHighlightColor: "transparent", touchAction: "manipulation" }}
-          />
-        </div>
+      {/* A imagem institucional abre a rolagem; não há mais um banner fixo separado. */}
+      <div className="container relative mx-auto px-4 pt-2 pb-4">
+        <Suspense fallback={<AdBannerCarousel banners={[HOME_HERO_BANNER]} autoplay={false} bare heroLayout />}>
+          <Await promise={catalog}>
+            {(data) => <HomeBannerCarousel data={data} />}
+          </Await>
+        </Suspense>
 
-      </section>
+        {/* Acesso administrativo oculto: pressione e segure por 3s */}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          data-testid="acesso-admin-banner"
+          onPointerDown={startSecretPress}
+          onPointerUp={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            cancelSecretPress();
+          }}
+          onPointerLeave={cancelSecretPress}
+          onPointerCancel={cancelSecretPress}
+          onLostPointerCapture={cancelSecretPress}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+          onContextMenu={(e) => e.preventDefault()}
+          className="absolute right-0 top-0 z-20 h-[18%] w-[18%] cursor-default select-none border-0 bg-transparent p-0 outline-none"
+          style={{ WebkitTapHighlightColor: "transparent", touchAction: "manipulation" }}
+        />
+      </div>
 
       <Suspense fallback={<CatalogFallback />}>
         <Await promise={catalog}>
@@ -150,6 +153,20 @@ function HomePage() {
   );
 }
 
+function HomeBannerCarousel({ data }: { data: CatalogData }) {
+  const { banners, stores, products, providers, providerServices } = data;
+  const adBanners = useMemo(
+    () => [
+      HOME_HERO_BANNER,
+      ...bannersFor(banners, { placement: "inicio" }, Date.now()),
+      ...promotedBanners(stores, providers, products, providerServices),
+    ],
+    [banners, stores, providers, products, providerServices],
+  );
+  const bannerTiming = carouselTiming(banners);
+  return <AdBannerCarousel banners={adBanners} {...bannerTiming} bare heroLayout />;
+}
+
 function CatalogContent({ data }: { data: CatalogData }) {
   const {
     categories,
@@ -158,18 +175,9 @@ function CatalogContent({ data }: { data: CatalogData }) {
     providers: allProviders,
     serviceCategories,
     providerServices,
-    banners,
   } = data;
   // As próximas telas reaproveitam este catálogo e abrem sem nova espera.
   useEffect(() => { primeCatalog(data); }, [data]);
-  const adBanners = useMemo(
-    () => [
-      ...bannersFor(banners, { placement: "inicio" }, Date.now()),
-      ...promotedBanners(allStores, allProviders, allProducts, providerServices),
-    ],
-    [banners, allStores, allProviders, allProducts, providerServices],
-  );
-  const bannerTiming = carouselTiming(banners);
   const { seed } = useDiscovery();
 
   const stores = useMemo(
@@ -235,8 +243,6 @@ function CatalogContent({ data }: { data: CatalogData }) {
         providerCategories={providerSections.map((section) => section.category)}
         seed={seed}
       />
-      <AdBannerCarousel banners={adBanners} {...bannerTiming} />
-
       {featured.length > 0 && <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Produtos em destaque">
         <div className="mb-4 flex items-center gap-2">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icons.Star className="h-4 w-4" /></span>

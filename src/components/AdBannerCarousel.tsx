@@ -7,8 +7,8 @@ import { cardImageUrl } from "@/lib/card-image";
 
 const SLIDE_MS = 600;
 
-export function AdBannerCarousel({ banners, autoplay = true, intervalSeconds = 5, bare = false }: {
-  banners: Banner[]; autoplay?: boolean; intervalSeconds?: number; bare?: boolean;
+export function AdBannerCarousel({ banners, autoplay = true, intervalSeconds = 5, bare = false, heroLayout = false }: {
+  banners: Banner[]; autoplay?: boolean; intervalSeconds?: number; bare?: boolean; heroLayout?: boolean;
 }) {
   const count = banners.length;
   const loop = count > 1;
@@ -64,7 +64,7 @@ export function AdBannerCarousel({ banners, autoplay = true, intervalSeconds = 5
   return (
     <section className={bare ? "" : "container mx-auto px-4 pt-2 pb-4"} aria-label="Anúncios" aria-roledescription="carrossel">
       <div
-        className="relative overflow-hidden rounded-xl bg-muted aspect-[16/7] sm:aspect-[3/1] lg:aspect-[4/1] touch-pan-y select-none"
+        className={`relative overflow-hidden rounded-xl bg-muted ${heroLayout ? "aspect-[16/7]" : "aspect-[16/7] sm:aspect-[3/1] lg:aspect-[4/1]"} touch-pan-y select-none`}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => { setHover(false); endDrag(); }}
         onPointerDown={(e) => {
@@ -108,7 +108,7 @@ export function AdBannerCarousel({ banners, autoplay = true, intervalSeconds = 5
               <ChevronRight className="h-4 w-4" />
             </button>
             {autoplay && (
-              <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pausar anúncios" : "Reproduzir anúncios"} className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-background/70 text-foreground backdrop-blur transition hover:bg-background">
+              <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pausar anúncios" : "Reproduzir anúncios"} className="absolute right-2 top-2 z-30 inline-flex h-7 w-7 items-center justify-center rounded-full bg-background/70 text-foreground backdrop-blur transition hover:bg-background">
                 {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
               </button>
             )}
@@ -170,6 +170,7 @@ function Slide({ banner: b, current, eager }: { banner: Banner; current: boolean
       alt={b.title || "Anúncio"}
       className="h-full w-full object-contain"
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "low"}
       decoding="async"
       draggable={false}
     />
