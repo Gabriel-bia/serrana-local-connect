@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { hasAllShareImages, imageSharePayload } from "@/lib/share-payload";
 import { fetchShareFile } from "@/lib/share-image";
+import { whatsappPhone } from "@/lib/whatsapp";
 
 function isPublicImageUrl(imageUrl: string) {
   try {
@@ -22,6 +23,8 @@ export function ShareButton({
   imageUrls,
   variant = "default",
   onClick,
+  contactLink,
+  contactName,
 }: {
   title: string;
   text: string;
@@ -32,8 +35,10 @@ export function ShareButton({
   /** Fotos principais de uma seleção; todas são anexadas quando o aparelho permite. */
   imageUrls?: string[];
   /** "icon" renderiza só o ícone, para uso dentro de cards. */
-  variant?: "default" | "icon";
+  variant?: "default" | "icon" | "contact" | "contact-icon";
   onClick?: (e: React.MouseEvent) => void;
+  contactLink?: string;
+  contactName?: string;
 }) {
   const [fallback, setFallback] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -62,7 +67,7 @@ export function ShareButton({
   }, [imagesKey]);
   useEffect(() => {
     // Prepare only the one photo on detail/profile pages, not the entire catalog.
-    if (variant === "default" && images.length === 1 && typeof navigator.share === "function") {
+    if ((variant === "default" || variant === "contact") && images.length === 1 && typeof navigator.share === "function") {
       void prepareImages();
     }
   }, [variant, images.length, prepareImages]);
@@ -123,7 +128,7 @@ export function ShareButton({
     setFallback(true);
   };
   const trigger =
-    variant === "icon" ? (
+    variant === "icon" || variant === "contact-icon" ? (
       <button
         type="button"
         disabled={sharing}
@@ -131,18 +136,21 @@ export function ShareButton({
         onFocus={() => { if (typeof navigator.share === "function") void prepareImages(); }}
         onClick={(e) => {
           onClick?.(e);
-          if (!e.defaultPrevented) void share();
+          if (!e.defaultPrevented) {
+            if (contactLink) setFallback(true);
+            else void share();
+          }
         }}
-        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-sm transition hover:text-foreground disabled:opacity-60"
+        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border shadow-sm transition disabled:opacity-60 ${contactLink ? "bg-[var(--color-whatsapp)] text-[var(--color-whatsapp-foreground)] hover:opacity-90" : "bg-background text-muted-foreground hover:text-foreground"}`}
         aria-label={label}
         aria-expanded={fallback}
         aria-busy={sharing}
       >
-        <Share2 className="h-4 w-4" />
+        {contactLink ? <MessageCircle className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
       </button>
     ) : (
-      <Button variant="outline" onClick={share} disabled={sharing} className="min-h-10 max-w-full" aria-expanded={fallback} aria-busy={sharing}>
-        <Share2 />
+      <Button variant="outline" onClick={(e) => { onClick?.(e); if (!e.defaultPrevented) { if (contactLink) setFallback(true); else void share(); } }} disabled={sharing} className="min-h-10 max-w-full" aria-expanded={fallback} aria-busy={sharing}>
+        {contactLink ? <MessageCircle /> : <Share2 />}
         {sharing ? "Preparando fotos…" : label}
       </Button>
     );
@@ -150,17 +158,18 @@ export function ShareButton({
     <Popover open={fallback} onOpenChange={setFallback}>
       <PopoverAnchor asChild>{trigger}</PopoverAnchor>
       <PopoverContent side="top" align="end" collisionPadding={16} className="w-64 max-w-[calc(100vw-2rem)] p-3 shadow-[var(--shadow-card)]">
+        {contactLink && <p className="mb-2 text-sm">Para falar com {contactName || "o vendedor"}, toque em Enviar foto, escolha o WhatsApp e selecione o contato {whatsappPhone(contactLink)}.</p>}
         {notice && <p role="status" className="mb-2 text-xs text-muted-foreground">{notice}</p>}
         {images.length > 0 && (
           <Button variant="outline" className="mb-2 w-full" disabled={sharing} onClick={() => void share()}>
             <Share2 />
-            {sharing ? "Preparando fotos…" : imageReady && prepared.current?.key === imagesKey ? "Enviar imagem e link" : "Tentar enviar imagem"}
+            {sharing ? "Preparando fotos…" : contactLink ? "Enviar foto" : imageReady && prepared.current?.key === imagesKey ? "Enviar imagem e link" : "Tentar enviar imagem"}
           </Button>
         )}
         <Button asChild variant="ghost" className="w-full justify-start">
-          <a href={`https://wa.me/?text=${encodeURIComponent(fallbackContent)}`} target="_blank" rel="noopener noreferrer">
+          <a href={contactLink || `https://wa.me/?text=${encodeURIComponent(fallbackContent)}`} target="_blank" rel="noopener noreferrer">
             <MessageCircle />
-            {images.length > 0 ? "WhatsApp (somente links)" : "WhatsApp"}
+            {contactLink ? "Abrir conversa sem anexo" : images.length > 0 ? "WhatsApp (somente links)" : "WhatsApp"}
           </a>
         </Button>
         <Button

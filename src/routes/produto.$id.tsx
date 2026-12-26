@@ -6,13 +6,13 @@ import { OrderShareDialog, type OrderShare } from "@/components/OrderShareDialog
 import { singleItemMessage } from "@/lib/session-bag";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { useData, useDataReady, formatPrice, loadCatalogSeed } from "@/lib/store";
+import { useData, useDataReady, formatPrice, loadCatalogSeed, buildWhatsappLink } from "@/lib/store";
 import { BackButton } from "@/components/BackButton";
 import { productWhatsapp } from "@/lib/product-contact";
 import { itemContactMessage } from "@/lib/whatsapp";
 import { ShareButton } from "@/components/ShareButton";
 import { productShareMessage, publicProductUrl } from "@/lib/discovery";
+import { logWhatsappClick } from "@/lib/whatsapp-clicks";
 
 export const Route = createFileRoute("/produto/$id")({
   head: ({ params }) => ({ meta: [
@@ -85,15 +85,10 @@ function ProdutoPage() {
                   <Send className="h-5 w-5" /> Enviar com as fotos
                 </button>
               )}
-              <WhatsAppButton
-                link={productWhatsapp(product, store)}
-                storeId={store.id}
-                storeName={store.name}
-                message={itemContactMessage("produto", product)}
-                replaceMessage
-                label="Falar com a loja"
-                className="w-full"
-              />
+              {contact && <ShareButton variant="contact" label="Falar com a loja" title={product.name}
+                text={itemContactMessage("produto", product)} url={publicProductUrl(product.id)} imageUrl={product.image}
+                contactLink={buildWhatsappLink(contact, itemContactMessage("produto", product), true)} contactName={store.name}
+                onClick={() => logWhatsappClick({ storeId: store.id, storeName: store.name })} />}
 
               {store && (
                 <Link

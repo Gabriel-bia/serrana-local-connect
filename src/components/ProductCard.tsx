@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Check, MessageCircle } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Product, Store } from "@/data/seed";
 import { formatPrice, buildWhatsappLink } from "@/lib/store";
@@ -111,20 +111,12 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
               </span>
               <AddToBagButton productId={product.id} name={product.name} />
           {waLink && (
-            <a
-              data-product-action
-              href={buildWhatsappLink(waLink, itemContactMessage("produto", product), true)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (store) logWhatsappClick({ storeId: store.id, storeName: store.name });
-              }}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-whatsapp)] text-[var(--color-whatsapp-foreground)] shadow-sm transition hover:opacity-90"
-              aria-label="Conversar no WhatsApp"
-            >
-              <MessageCircle className="h-4 w-4" />
-            </a>
+            <span data-product-action>
+              <ShareButton variant="contact-icon" label="Conversar no WhatsApp" title={product.name}
+                text={itemContactMessage("produto", product)} url={publicProductUrl(product.id)} imageUrl={product.image}
+                contactLink={buildWhatsappLink(waLink, itemContactMessage("produto", product), true)} contactName={store?.name}
+                onClick={(e) => { e.stopPropagation(); if (store) logWhatsappClick({ storeId: store.id, storeName: store.name }); }} />
+            </span>
           )}
             </span>
           )}

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Simplificar o último passo do Conecta e oferecer a foto original no contato dos cartões e detalhes do produto, indicando o contato cadastrado; anexo real conferido com compartilhamento simulado no computador e celular. Recebimento no WhatsApp físico não verificado.
+
 - [x] Revisão — Botão de conversa dos produtos abre o WhatsApp cadastrado no próprio produto (loja só como reserva); conferido com os 11 produtos da LB Estação Essências. Pendente do usuário: confirmar o número da própria loja LB no painel.
 - [x] Revisão — Lojas, produtos, busca, categorias e prestadores chegam prontos do servidor e fotos novas usam miniaturas; medido no celular simulado.
 
