@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { DiscoveryProvider } from "@/components/DiscoveryProvider";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { VisitorHelp } from "@/components/VisitorHelp";
 import { CatalogSeedContext, primeCatalog } from "@/lib/store";
 import type { CatalogData } from "@/lib/catalog.functions";
 
@@ -143,7 +144,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <CatalogSeedContext.Provider value={catalogSeed}>
-        <DiscoveryProvider><Outlet /><MobileBottomNav /></DiscoveryProvider>
+        <DiscoveryProvider><Outlet /><MobileBottomNav /><VisitorHelp /></DiscoveryProvider>
       </CatalogSeedContext.Provider>
     </QueryClientProvider>
   );
