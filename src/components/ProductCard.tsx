@@ -30,10 +30,7 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
     ? Math.round(((originalPrice - product.price) / originalPrice) * 100)
     : 0;
   return (
-    <Link
-      to="/produto/$id"
-      params={{ id: product.id }}
-      aria-label={selection?.active ? `${product.name}, ${selection.selected ? "selecionado" : "não selecionado"}` : undefined}
+    <div
       onPointerDown={(e) => {
         if (!selection || e.button !== 0 || (e.target as Element).closest("[data-product-action]")) return;
         held.current = false;
@@ -47,17 +44,23 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
       onPointerLeave={cancelHold}
       onContextMenu={(e) => { if (selection) e.preventDefault(); }}
       onDragStart={(e) => { if (selection) e.preventDefault(); }}
-      onClick={(e) => {
-        if (held.current || selection?.active) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (!held.current) selection?.toggle();
-          held.current = false;
-        }
-      }}
-      className={`group block overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] transition motion-reduce:transition-none hover:-translate-y-1 hover:shadow-[var(--shadow-glow)] ${selection ? "select-none [-webkit-touch-callout:none]" : ""} ${selection?.selected ? "ring-2 ring-primary bg-accent" : ""}`}
+      className={`group relative block overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] transition motion-reduce:transition-none hover:-translate-y-1 hover:shadow-[var(--shadow-glow)] ${selection ? "select-none [-webkit-touch-callout:none]" : ""} ${selection?.selected ? "ring-2 ring-primary bg-accent" : ""}`}
     >
-      <div className="relative aspect-square overflow-hidden bg-muted">
+      <Link
+        to="/produto/$id"
+        params={{ id: product.id }}
+        aria-label={selection?.active ? `${product.name}, ${selection.selected ? "selecionado" : "não selecionado"}` : product.name}
+        onClick={(e) => {
+          if (held.current || selection?.active) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!held.current) selection?.toggle();
+            held.current = false;
+          }
+        }}
+        className="absolute inset-0 z-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-[-2px]"
+      />
+      <div className="pointer-events-none relative aspect-square overflow-hidden bg-muted">
         <img
           draggable={false}
           src={cardImageUrl(product.image)}
@@ -78,7 +81,7 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
           </span>
         )}
       </div>
-      <div className={compact ? "p-2" : "p-3"}>
+      <div className={`pointer-events-none relative ${compact ? "p-2" : "p-3"}`}>
         <h3 className={`line-clamp-2 font-semibold leading-tight text-foreground ${compact ? "min-h-8 text-xs" : "text-sm"}`}>{product.name}</h3>
         <div className="mt-2 flex items-baseline gap-2">
           {product.price > 0 ? (
@@ -93,7 +96,7 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
         <div className="mt-2 flex items-center justify-between gap-2">
           {store && <p className={`min-w-0 truncate text-muted-foreground ${compact ? "text-[10px]" : "text-xs"}`}>{store.name}</p>}
           {!selection?.active && (
-            <span className="ml-auto flex items-center gap-1.5">
+            <span className="pointer-events-auto relative z-10 ml-auto flex items-center gap-1.5">
               <span data-product-action onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                 <ShareButton
                   variant="icon"
@@ -105,32 +108,25 @@ export function ProductCard({ product, store, selection, compact = false }: { pr
                 />
               </span>
           {waLink && (
-            <span
+            <a
               data-product-action
+              href={buildWhatsappLink(waLink, itemContactMessage("produto", product), true)}
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={(e) => {
-                e.preventDefault();
                 e.stopPropagation();
                 if (store) logWhatsappClick({ storeId: store.id, storeName: store.name });
-                window.open(
-                  buildWhatsappLink(
-                    waLink,
-                    itemContactMessage("produto", product),
-                    true,
-                  ),
-                  "_blank",
-                  "noopener,noreferrer",
-                );
               }}
               className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-whatsapp)] text-[var(--color-whatsapp-foreground)] shadow-sm transition hover:opacity-90"
               aria-label="Conversar no WhatsApp"
             >
               <MessageCircle className="h-4 w-4" />
-            </span>
+            </a>
           )}
             </span>
           )}
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
