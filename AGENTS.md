@@ -12,10 +12,10 @@
 
 - Keep public navigation and product ordering in a root-mounted discovery provider; one browser document defines an ordering session and a full reload creates a new seed without SSR randomness.
 - Reuse public sharing helpers for stores and providers; always share the canonical published origin, never the preview origin.
-- Group active provider services by their registered service category on home and provider profiles, retaining uncategorized services in a separate row; reuse one service carousel to keep discovery consistent.
+- Group active provider services by the provider's first profile category on home and provider profiles; service forms and writes use that category so they cannot diverge from the profile, while providers without one retain the saved service category and uncategorized services stay separate.
 - Resolve profile sharing images through one browser-safe helper, preferring the store logo or provider photo over cover images so every profile-sharing entry uses the same identity.
 - Keep prepared share files in the button's local ref; if fetching expires user activation, request a fresh tap before native file sharing, and never silently replace requested images with text-only shares.
-- Keep product selection local to each store page and pass optional selection controls through the existing carousel and product card; no catalog writes or authentication changes are required.
+- Keep product selection local to each store page and pass optional selection controls through the shared product card and its grid or carousel wrappers; no catalog writes or authentication changes are required.
 - Serve storage-derived thumbnails in public cards and administrative listings through the shared card-image helper; keep original image URLs for detail views and sharing, and initialize the browser catalog store only when a screen subscribes to it.
 - Render the home hero before the catalog and stream the deferred loader result through an Await boundary so database latency does not block the LCP image.
 - Keep the visit's bag and saved items in one sessionStorage-backed external store with pure rules in a sibling module; never persist them to the database or localStorage.

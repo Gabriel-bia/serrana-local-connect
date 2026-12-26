@@ -8,7 +8,7 @@ import { useDiscovery } from "@/components/DiscoveryProvider";
 import { orderProducts, profileShareImage, publicProfileUrl, selectedProductsMessage, storeShareMessage, toggleProduct } from "@/lib/discovery";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { CategoryCarousel } from "@/components/CategoryCarousel";
+import { StoreProductGrid } from "@/components/StoreProductGrid";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { AdBannerCarousel } from "@/components/AdBannerCarousel";
 import { bannersFor, carouselTiming } from "@/lib/banners";
@@ -54,7 +54,6 @@ function LojaPage() {
     .filter((c) => c.storeId === store.id)
     .sort((a, b) => a.position - b.position);
 
-  const storeById = { [store.id]: store };
   const storeBanners = bannersFor(banners, { placement: "loja", storeId: store.id }, Date.now());
   const availableCats = cats.filter((category) => list.some((product) => product.storeCategoryId === category.id));
   const sections = cats
@@ -112,9 +111,9 @@ function LojaPage() {
 
           <div className="mt-10 pb-10 space-y-10">
             {list.length > 0 && <div className="sticky top-[104px] md:top-16 z-30 -mx-1 space-y-2 border-b border-border bg-background/95 px-1 py-3 backdrop-blur">
-              {availableCats.length > 0 && <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Filtrar produtos por categoria">
-                <Button size="sm" variant={categoryFilter ? "outline" : "default"} className="shrink-0" aria-pressed={!categoryFilter} onClick={() => setCategoryFilter("")}>Todas</Button>
-                {availableCats.map((category) => <Button key={category.id} size="sm" variant={categoryFilter === category.id ? "default" : "outline"} className="shrink-0" aria-pressed={categoryFilter === category.id} onClick={() => setCategoryFilter(category.id)}>{category.name}</Button>)}
+              {availableCats.length > 0 && <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Filtrar produtos por tópico">
+                <Button size="sm" variant={categoryFilter ? "outline" : "default"} className="shrink-0" aria-pressed={!categoryFilter} onClick={() => setCategoryFilter("")}>{`Todas (${list.length})`}</Button>
+                {availableCats.map((category) => <Button key={category.id} size="sm" variant={categoryFilter === category.id ? "default" : "outline"} className="shrink-0" aria-pressed={categoryFilter === category.id} onClick={() => setCategoryFilter(category.id)}>{`${category.name} (${list.filter((product) => product.storeCategoryId === category.id).length})`}</Button>)}
               </div>}
               <div className="flex flex-wrap items-center gap-2">
                 {selecting ? <>
@@ -132,12 +131,12 @@ function LojaPage() {
             )}
 
             {sections.map(({ cat, items }) => (
-              <section key={cat.id}>
+              <section key={cat.id} data-store-topic={cat.id}>
                 <div className="mb-3 flex items-end justify-between">
                   <h2 className="text-xl md:text-2xl font-bold">{cat.name}</h2>
                   <span className="text-xs text-muted-foreground">{items.length} {items.length === 1 ? "item" : "itens"}</span>
                 </div>
-                <CategoryCarousel products={items} storeById={storeById} selection={selection} compact />
+                <StoreProductGrid products={items} store={store} selection={selection} />
               </section>
             ))}
 
@@ -149,7 +148,7 @@ function LojaPage() {
                   </h2>
                   <span className="text-xs text-muted-foreground">{uncategorized.length} {uncategorized.length === 1 ? "item" : "itens"}</span>
                 </div>
-                <CategoryCarousel products={uncategorized} storeById={storeById} selection={selection} compact />
+                <StoreProductGrid products={uncategorized} store={store} selection={selection} />
               </section>
             )}
           </div>

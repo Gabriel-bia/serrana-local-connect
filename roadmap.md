@@ -59,3 +59,4 @@
 - [x] Alternar faixas de Lojas e Prestadores na inicial, sorteando o primeiro tópico e os produtos em destaque a cada visita, sem erros de hidratação; validado no computador e celular simulado.
 
 - [x] Alternar lojas e prestadores por categoria e intercalar categorias de produtos e serviços na inicial, usando somente o nome de cada categoria como título e preservando os destaques; validado no computador e celular simulado.
+- [x] Melhorar a loja com produtos em grade e filtros por tópico interno; serviços passam a usar automaticamente a primeira categoria do prestador no perfil e no painel, sem alterar cadastros durante a evolução.

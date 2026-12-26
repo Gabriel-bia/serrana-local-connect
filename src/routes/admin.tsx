@@ -2,6 +2,7 @@ import { AdminSearchBar } from "@/components/AdminSearchBar";
 import { Button } from "@/components/ui/button";
 import { FEATURED_OPTIONS, matchesAdminFacets, matchesAdminSearch, type AdminFilters } from "@/lib/admin-search";
 import { carouselTiming } from "@/lib/banners";
+import { providerServiceCategoryId } from "@/lib/service-discovery";
 import { pageHead } from "@/lib/page-head";
 import { cardImageUrl } from "@/lib/card-image";
 import { createFileRoute, Outlet, useMatches, useNavigate, useRouter } from "@tanstack/react-router";
@@ -813,7 +814,7 @@ function ServicesAdmin() {
     matchesAdminSearch(
       [sv.name, sv.description, providers.find((p) => p.id === sv.providerId)?.name],
       filters,
-      [sv.categoryId],
+      [providerServiceCategoryId(sv, providers)],
       sv.active,
     ) && matchesAdminFacets(filters, { provider: sv.providerId, featured: sv.featured }),
   );
@@ -825,7 +826,7 @@ function ServicesAdmin() {
     description: "",
     price: undefined,
     image: "",
-    categoryId: serviceCategories[0]?.id ?? "",
+    categoryId: providers[0]?.categoryIds[0] ?? serviceCategories[0]?.id ?? "",
     duration: "",
     active: true,
     featured: false,
@@ -848,7 +849,7 @@ function ServicesAdmin() {
                     <img src={cardImageUrl(sv.image, 80, 80)} className="h-10 w-10 rounded object-cover" alt="" loading="lazy" decoding="async" />
                     <div>
                       <div className="font-medium">{sv.name}</div>
-                      <div className="text-xs text-muted-foreground">{serviceCategories.find((c) => c.id === sv.categoryId)?.name}</div>
+                      <div className="text-xs text-muted-foreground">{serviceCategories.find((c) => c.id === providerServiceCategoryId(sv, providers))?.name}</div>
                     </div>
                   </div>
                 </td>
@@ -879,14 +880,17 @@ function ServicesAdmin() {
               alert("Cadastre um prestador antes de adicionar serviços.");
               return;
             }
-            dataApi.upsert("providerServices", { ...editing, id: editing.id || newId() });
+            dataApi.upsert("providerServices", { ...editing, categoryId: providerServiceCategoryId(editing, providers), id: editing.id || newId() });
             setEditing(null);
           }}
           className="rounded-xl border border-border bg-card p-4 space-y-3 h-fit"
         >
           <h3 className="font-semibold">{editing.id ? "Editar serviço" : "Novo serviço"}</h3>
           <Field label="Prestador">
-            <select className={inputClass} value={editing.providerId} onChange={(e) => setEditing({ ...editing, providerId: e.target.value })}>
+            <select className={inputClass} value={editing.providerId} onChange={(e) => {
+              const provider = providers.find((item) => item.id === e.target.value);
+              setEditing({ ...editing, providerId: e.target.value, categoryId: provider?.categoryIds[0] ?? "" });
+            }}>
               {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </Field>
@@ -903,10 +907,11 @@ function ServicesAdmin() {
             <input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={editing.price == null} onChange={(e) => setEditing({ ...editing, price: e.target.checked ? undefined : 0 })} />
             Valor a combinar (o cliente pergunta o preço pelo WhatsApp)
           </label>
-          <Field label="Categoria">
-            <select className={inputClass} value={editing.categoryId} onChange={(e) => setEditing({ ...editing, categoryId: e.target.value })}>
-              {serviceCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+          <Field label="Categoria (definida pelo perfil)">
+            <div className="rounded-lg border border-border bg-muted px-3 py-2 text-sm">
+              {serviceCategories.find((c) => c.id === providerServiceCategoryId(editing, providers))?.name ?? "Selecione uma categoria no perfil do prestador"}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Os serviços acompanham automaticamente a primeira categoria do prestador.</p>
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Status"><select className={inputClass} value={editing.active ? "1" : "0"} onChange={(e) => setEditing({ ...editing, active: e.target.value === "1" })}><option value="1">Ativo</option><option value="0">Inativo</option></select></Field>
@@ -1227,6 +1232,7 @@ function ProviderForm({ initial, onSave, onCancel }: { initial: Provider; onSave
             </button>
           ))}
         </div>
+        <p className="mt-1 text-xs text-muted-foreground">A primeira categoria selecionada será usada automaticamente nos serviços deste perfil.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -1247,7 +1253,7 @@ function ProviderManage({ provider, onBack }: { provider: Provider; onBack: () =
   const { providerServices, providerWorks, serviceCategories } = useData();
   const [serviceFilters, setServiceFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
   const [workFilters, setWorkFilters] = useState<AdminFilters>({ query: "", category: "", status: "" });
-  const myServices = providerServices.filter((s) => s.providerId === provider.id && matchesAdminSearch([s.name, s.description], serviceFilters, [s.categoryId], s.active) && matchesAdminFacets(serviceFilters, { featured: s.featured }));
+  const myServices = providerServices.filter((s) => s.providerId === provider.id && matchesAdminSearch([s.name, s.description], serviceFilters, [providerServiceCategoryId(s, [provider])], s.active) && matchesAdminFacets(serviceFilters, { featured: s.featured }));
   const myWorks = providerWorks.filter((w) => w.providerId === provider.id && matchesAdminSearch([w.title, w.description, w.date], workFilters));
 
   const [editingService, setEditingService] = useState<ProviderService | null>(null);
@@ -1312,7 +1318,7 @@ function ProviderManage({ provider, onBack }: { provider: Provider; onBack: () =
                       <img src={cardImageUrl(s.image, 80, 80)} className="h-10 w-10 rounded object-cover" alt="" loading="lazy" decoding="async" />
                       <div>
                         <div className="font-medium">{s.name}</div>
-                        <div className="text-xs text-muted-foreground">{serviceCategories.find((c) => c.id === s.categoryId)?.name}</div>
+                        <div className="text-xs text-muted-foreground">{serviceCategories.find((c) => c.id === providerServiceCategoryId(s, [provider]))?.name}</div>
                       </div>
                     </div>
                   </td>
@@ -1336,7 +1342,7 @@ function ProviderManage({ provider, onBack }: { provider: Provider; onBack: () =
             key={editingService.id || "new-s"}
             onSubmit={(e) => {
               e.preventDefault();
-              dataApi.upsert("providerServices", { ...editingService, id: editingService.id || newId() });
+              dataApi.upsert("providerServices", { ...editingService, categoryId: providerServiceCategoryId(editingService, [provider]), id: editingService.id || newId() });
               setEditingService(null);
             }}
             className="rounded-xl border border-border bg-card p-4 space-y-3 h-fit"
@@ -1355,7 +1361,12 @@ function ProviderManage({ provider, onBack }: { provider: Provider; onBack: () =
               <input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={editingService.price == null} onChange={(e) => setEditingService({ ...editingService, price: e.target.checked ? undefined : 0 })} />
               Valor a combinar (o cliente pergunta o preço pelo WhatsApp)
             </label>
-            <Field label="Categoria"><select className={inputClass} value={editingService.categoryId} onChange={(e) => setEditingService({ ...editingService, categoryId: e.target.value })}>{serviceCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+            <Field label="Categoria (definida pelo perfil)">
+              <div className="rounded-lg border border-border bg-muted px-3 py-2 text-sm">
+                {serviceCategories.find((c) => c.id === providerServiceCategoryId(editingService, [provider]))?.name ?? "Selecione uma categoria no perfil do prestador"}
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Os serviços acompanham automaticamente a primeira categoria do prestador.</p>
+            </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Status"><select className={inputClass} value={editingService.active ? "1" : "0"} onChange={(e) => setEditingService({ ...editingService, active: e.target.value === "1" })}><option value="1">Ativo</option><option value="0">Inativo</option></select></Field>
               <Field label="Destaque"><select className={inputClass} value={editingService.featured ? "1" : "0"} onChange={(e) => setEditingService({ ...editingService, featured: e.target.value === "1" })}><option value="0">Não</option><option value="1">Sim</option></select></Field>
