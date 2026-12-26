@@ -4,7 +4,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { storeShareMessage, publicProfileUrl, profileShareImage } from "@/lib/discovery";
 import { cardImageUrl } from "@/lib/card-image";
 
-export function StoreCard({ store, categoryName }: { store: Store; categoryName?: string }) {
+export function StoreCard({ store, categoryName, compact = false }: { store: Store; categoryName?: string; compact?: boolean }) {
   const cover = store.banner || store.logo;
   return (
     <Link
@@ -21,8 +21,8 @@ export function StoreCard({ store, categoryName }: { store: Store; categoryName?
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
       </div>
-      <div className="p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-tight">{store.name}</h3>
+      <div className={compact ? "p-2 sm:p-3" : "p-3"}>
+        <h3 className={compact ? "line-clamp-2 min-h-8 text-xs font-semibold leading-tight sm:text-sm" : "line-clamp-2 text-sm font-semibold leading-tight"}>{store.name}</h3>
         <div className="mt-2 flex items-center justify-between gap-2">
           {categoryName && (
             <span className="inline-block rounded-full border border-primary/30 px-2 py-0.5 text-[10px] font-semibold text-primary">

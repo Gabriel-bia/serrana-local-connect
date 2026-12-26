@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { CategoryCarousel } from "@/components/CategoryCarousel";
 import { ProviderCarousel } from "@/components/ProviderCarousel";
 import { ServiceCarousel } from "@/components/ServiceCarousel";
+import { StoreCarousel } from "@/components/StoreCarousel";
 import { groupProviderServices } from "@/lib/service-discovery";
 import { loadPriorityCatalog, type CatalogData } from "@/lib/catalog.functions";
 import { primeCatalog } from "@/lib/store";
@@ -171,7 +172,10 @@ function CatalogContent({ data }: { data: CatalogData }) {
   const bannerTiming = carouselTiming(banners);
   const { seed } = useDiscovery();
 
-  const stores = allStores.filter((s) => !s.blocked);
+  const stores = useMemo(
+    () => orderBySeed(allStores.filter((s) => !s.blocked), seed, (store) => `store:${store.id}`),
+    [allStores, seed],
+  );
   const { featured, common } = useMemo(() => partitionPublicProducts(allProducts, allStores, seed), [allProducts, allStores, seed]);
   const products = [...featured, ...common];
   const providers = useMemo(
@@ -240,95 +244,77 @@ function CatalogContent({ data }: { data: CatalogData }) {
         </div>
         <CategoryCarousel products={featured} storeById={storeById} compact />
       </section>}
-      {/* Produtos comuns intercalados com prestadores */}
-      {sections.length === 0 && providerSections.length === 0 && serviceSections.length === 0 && featured.length === 0 ? (
-        <section className="container mx-auto px-4 py-16 text-center">
-          <p className="text-muted-foreground">Nenhum produto cadastrado ainda.</p>
+      {stores.length > 0 && (
+        <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Lojas">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icons.Store className="h-4 w-4" /></span>
+              <h2 className="text-lg font-bold sm:text-xl md:text-2xl">Lojas</h2>
+            </div>
+            <Link to="/lojas" className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todas</Link>
+          </div>
+          <StoreCarousel stores={stores} />
         </section>
-      ) : (
-        (() => {
-          const interleaved: Array<
-            | { kind: "product"; data: (typeof sections)[number] }
-            | { kind: "provider"; data: (typeof providerSections)[number] }
-            | { kind: "service"; data: (typeof serviceSections)[number] }
-          > = [];
-          const max = Math.max(sections.length, providerSections.length, serviceSections.length);
-          for (let i = 0; i < max; i++) {
-            const productSection = sections[i];
-            const providerSection = providerSections[i];
-            const serviceSection = serviceSections[i];
-            if (productSection) interleaved.push({ kind: "product", data: productSection });
-            if (providerSection) interleaved.push({ kind: "provider", data: providerSection });
-            if (serviceSection) interleaved.push({ kind: "service", data: serviceSection });
-          }
-          return interleaved.map((item) => {
-            if (item.kind === "service") {
-              const { category, services } = item.data;
-              const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Wrench;
+      )}
+
+      {sections.length > 0 && (
+        <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Produtos">
+          <div className="mb-4 flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icons.ShoppingBag className="h-4 w-4" /></span>
+            <h2 className="text-lg font-bold sm:text-xl md:text-2xl">Produtos</h2>
+          </div>
+          <div className="space-y-6">
+            {sections.map(({ category, products }) => {
+              const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Tag;
               return (
-                <section key={`services-${category.id}`} className="container mx-auto px-4 py-4 md:py-6" aria-label={`Serviços — ${category.name}`}>
-                  <div className="mb-4 flex items-center gap-2">
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icon className="h-4 w-4" /></span>
-                    <h2 className="min-w-0 text-lg font-bold sm:text-xl md:text-2xl">Serviços — {category.name}</h2>
-                  </div>
-                  <ServiceCarousel services={services} providerById={providerById} compact />
-                </section>
-              );
-            }
-            if (item.kind === "product") {
-              const { category, products } = item.data;
-              const Icon =
-                (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Tag;
-              return (
-                <section key={`p-${category.id}`} className="container mx-auto px-4 py-4 md:py-6">
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <h2 className="truncate text-lg sm:text-xl md:text-2xl font-bold">
-                        {category.name}
-                      </h2>
+                <section key={category.id} aria-label={`Produtos — ${category.name}`}>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Icon className="h-4 w-4 shrink-0 text-primary" />
+                      <h3 className="min-w-0 text-base font-bold sm:text-lg">{category.name}</h3>
                     </div>
-                    <Link
-                      to="/categoria/$slug"
-                      params={{ slug: category.slug }}
-                      className="shrink-0 text-sm font-semibold text-primary hover:underline"
-                    >
-                      Ver todos
-                    </Link>
+                    <Link to="/categoria/$slug" params={{ slug: category.slug }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
                   </div>
                   <CategoryCarousel products={products} storeById={storeById} compact />
                 </section>
               );
-            }
-            const { category, providers: catProviders } = item.data;
-            const Icon =
-              (Icons as unknown as Record<string, Icons.LucideIcon>)[category.icon] ?? Icons.Wrench;
-            return (
-              <section key={`sp-${category.id}`} className="container mx-auto px-4 py-4 md:py-6">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <h2 className="truncate text-lg sm:text-xl md:text-2xl font-bold">
-                      {category.name}
-                    </h2>
-                  </div>
-                  <Link
-                    to="/prestadores"
-                    search={{ q: "", cat: category.id, city: "" }}
-                    className="shrink-0 text-sm font-semibold text-primary hover:underline"
-                  >
-                    Ver todos
-                  </Link>
+            })}
+          </div>
+        </section>
+      )}
+
+      {(serviceSections.length > 0 || providerSections.length > 0) && (
+        <section className="container mx-auto px-4 py-4 md:py-6" aria-label="Serviços">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Icons.Wrench className="h-4 w-4" /></span>
+              <h2 className="text-lg font-bold sm:text-xl md:text-2xl">Serviços</h2>
+            </div>
+            <Link to="/prestadores" search={{ q: "", cat: "", city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
+          </div>
+          <div className="space-y-6">
+            {serviceSections.map(({ category, services }) => (
+              <section key={`services-${category.id}`} aria-label={`Serviços — ${category.name}`}>
+                <h3 className="mb-3 text-base font-bold sm:text-lg">Serviços — {category.name}</h3>
+                <ServiceCarousel services={services} providerById={providerById} compact />
+              </section>
+            ))}
+            {providerSections.map(({ category, providers: catProviders }) => (
+              <section key={`providers-${category.id}`} aria-label={`Prestadores — ${category.name}`}>
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <h3 className="min-w-0 text-base font-bold sm:text-lg">Prestadores — {category.name}</h3>
+                  <Link to="/prestadores" search={{ q: "", cat: category.id, city: "" }} className="shrink-0 text-sm font-semibold text-primary hover:underline">Ver todos</Link>
                 </div>
                 <ProviderCarousel providers={catProviders} categoryName={category.name} compact />
               </section>
-            );
-          });
-        })()
+            ))}
+          </div>
+        </section>
+      )}
+      {stores.length === 0 && sections.length === 0 && providerSections.length === 0 && serviceSections.length === 0 && featured.length === 0 && (
+        <section className="container mx-auto px-4 py-16 text-center">
+          <p className="text-muted-foreground">Nenhum produto, loja ou serviço cadastrado ainda.</p>
+        </section>
       )}
     </>
   );
